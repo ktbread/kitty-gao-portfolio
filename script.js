@@ -46,8 +46,8 @@ const POSTERS = [
     result: "30+ attendees.",
     highlight: "30+ attendees",
     hotspots: [
-      { x: 50, y: 22, title: "A headline that bounces", text: "Uneven, playful letters set a relaxed mood before you read a single detail." },
-      { x: 10, y: 55, title: "Every dog looks inward", text: "The dogs around the edges face the centre, quietly pointing your eyes to the date and place." },
+      { x: 50, y: 22, title: "A headline that bounces", text: "Uneven, playful letters set a relaxed mood." },
+      { x: 10, y: 55, title: "Every dog looks inward", text: "The dogs around the edges face the centre, which points your eyes to the date and place." },
       { x: 50, y: 58, title: "Calm in the middle", text: "The details get plenty of empty space, so they stay easy to read despite all the puppies." }
     ]
   },
@@ -63,10 +63,10 @@ const POSTERS = [
     result: "40+ applicants.",
     highlight: "40+ applicants",
     hotspots: [
-      { x: 50, y: 26, title: "One big, warm word", text: "The headline is huge and sunny yellow, so it reads from across a feed in a split second." },
+      { x: 50, y: 26, title: "One big, warm word", text: "The headline is big and bright yellow, so it stands out in a busy feed." },
       { x: 50, y: 52, title: "A hug that makes a heart", text: "The club is about listening and support, so the picture says “you belong here” before any words do." },
       { x: 28, y: 85, title: "Roles in English", text: "Job titles stay in English, the language members use for them on campus and on resumes." },
-      { x: 72, y: 82, title: "Where the audience already is", text: "Contact points are WeChat and Xiaohongshu, the apps this audience actually opens." }
+      { x: 72, y: 82, title: "Where the audience already is", text: "Contact points are WeChat and Xiaohongshu, the apps this audience uses." }
     ]
   },
   {
@@ -82,13 +82,13 @@ const POSTERS = [
     draft: "",
     goal: "Drive applications for the 2026-27 consultant cohort.",
     audience: "Canadian undergraduates interested in consulting.",
-    result: "Part of the recruitment rollout that brought in 150 qualified applicants.",
+    result: "Part of the recruitment campaign that brought in 150+ applicants.",
     highlight: "150 applicants",
     hotspots: [
       { page: 1, x: 30, y: 42, title: "A line that leads in", text: "The thin mint rule and small caps set up the headline like a magazine label." },
-      { page: 1, x: 36, y: 50, title: "Serif italic, on purpose", text: "An editorial italic makes a student organization feel established and premium." },
-      { page: 1, x: 85, y: 92, title: "Swipe cue", text: "The dots tell you there’s more, which nudges people to swipe through to the roles." },
-      { page: 2, x: 8, y: 46, title: "Easy to skim", text: "Two short lists under bold italic headings, so the whole role reads in a few seconds." },
+      { page: 1, x: 36, y: 50, title: "Serif italic, on purpose", text: "The italic headline makes a student club look more established." },
+      { page: 1, x: 85, y: 92, title: "Swipe cue", text: "The dots show there are more slides to swipe through." },
+      { page: 2, x: 8, y: 46, title: "Easy to skim", text: "Two short lists under bold italic headings, so each role is quick to read." },
       { page: 3, x: 50, y: 52, title: "One job per slide", text: "The last slide only asks you to act: a big “Apply now” and the deadline, nothing else." }
     ]
   }
@@ -146,7 +146,7 @@ POSTERS.forEach((poster, i) => {
   const btn = el("button", { class: "wp", type: "button", "aria-haspopup": "dialog", style: `--r:${r}deg;--i:${i}` }, [
     el("span", { class: "tape c" + (i % 2 ? " k" : "") }),
     el("span", { class: "sheet" }, [el("img", { src: poster.image, alt: "", loading: "lazy" })]),
-    el("span", { class: "tag" }, [el("b", { text: tag[0] }), document.createTextNode(" " + tag[1]), el("span", { class: "go", text: "See why it worked →" })])
+    el("span", { class: "tag" }, [el("b", { text: tag[0] }), document.createTextNode(" " + tag[1]), el("span", { class: "go", text: "How I designed it →" })])
   ]);
   btn.setAttribute("aria-label", `${poster.title}, ${type}, ${year}. ${poster.result} Open case study`);
   btn.addEventListener("click", () => openCase(i));
