@@ -33,7 +33,7 @@ const POSTERS = [
       { x: 50, y: 12, title: "A date that feels like a doodle", text: "The date is handwritten between two bold words, so it reads as part of the fun instead of a line of admin." },
       { x: 30, y: 25, title: "Details at a glance", text: "Time, place and the free-food line sit in one tidy block, so nobody has to hunt for the basics." },
       { x: 62, y: 55, title: "A path for the eye", text: "The wavy edge pulls your eye from the details down into the picnic basket." },
-      { x: 76, y: 85, title: "The name you leave with", text: "“Autumn Picnic” is the last thing you see, so it’s the name that sticks." }
+      { x: 76, y: 85, title: "Name at the end", text: "“Autumn Picnic” sits at the bottom, so it’s the last thing you read." }
     ]
   },
   {
@@ -64,14 +64,14 @@ const POSTERS = [
     highlight: "40+ applicants",
     hotspots: [
       { x: 50, y: 26, title: "One big, warm word", text: "The headline is big and bright yellow, so it stands out in a busy feed." },
-      { x: 50, y: 52, title: "A hug that makes a heart", text: "The club is about listening and support, so the picture says “you belong here” before any words do." },
+      { x: 50, y: 52, title: "A hug that makes a heart", text: "The club is about listening and support, and the picture shows that before you read anything." },
       { x: 28, y: 85, title: "Roles in English", text: "Job titles stay in English, the language members use for them on campus and on resumes." },
       { x: 72, y: 82, title: "Where the audience already is", text: "Contact points are WeChat and Xiaohongshu, the apps this audience uses." }
     ]
   },
   {
     title: "Now Hiring: Consultants",
-    kicker: "Viridian Management Consulting · Instagram carousel · 2026",
+    kicker: "Viridian Management Consulting · Instagram post · 2026",
     image: "assets/posters/viridian-hiring-1.webp",
     pages: [
       "assets/posters/viridian-hiring-1.webp",
@@ -85,8 +85,7 @@ const POSTERS = [
     result: "Part of the recruitment campaign that brought in 150+ applicants.",
     highlight: "150 applicants",
     hotspots: [
-      { page: 1, x: 30, y: 42, title: "A line that leads in", text: "The thin mint rule and small caps set up the headline like a magazine label." },
-      { page: 1, x: 36, y: 50, title: "Serif italic, on purpose", text: "The italic headline makes a student club look more established." },
+      { page: 1, x: 36, y: 50, title: "Serif italic", text: "The italic headline makes a student club look more established." },
       { page: 1, x: 85, y: 92, title: "Swipe cue", text: "The dots show there are more slides to swipe through." },
       { page: 2, x: 8, y: 46, title: "Easy to skim", text: "Two short lists under bold italic headings, so each role is quick to read." },
       { page: 3, x: 50, y: 52, title: "One job per slide", text: "The last slide only asks you to act: a big “Apply now” and the deadline, nothing else." }
@@ -353,7 +352,7 @@ const STORY = [
   },
   {
     title: "4. Spot the problem",
-    copy: "Tall, pointed ears on a small round letter looked like devil horns, not a cat. Wider, shorter ears and a curled tail changed what the shape represented.",
+    copy: "Tall, pointed ears on a small round letter looked like devil horns, not a cat. Wider, shorter ears and a curled tail made it read as a cat.",
     layout: "single",
     images: [["assets/story/explore-pointy.svg?v=2", "The pointed-ear version that looked like devil horns"]]
   },
@@ -433,7 +432,7 @@ const track = document.getElementById("carousel-track");
 const CAROUSEL = {
   zh: [1, 2, 3, 4, 5, 6, 7].map(i => ({
     src: `assets/carousel/mh-pros-${i}.webp`,
-    alt: `Slide ${i} of 7 of a Mandarin carousel comparing mental health professionals in Ontario`,
+    alt: `Slide ${i} of 7 of a Mandarin post comparing mental health professionals in Ontario`,
     pair: i
   })),
   en: [1, 2, 3, 4, 5, 6, 7].map(i => ({
