@@ -1030,9 +1030,14 @@ main h2 { font-weight: 300; }
 
 
 
-/* Laptops: the folder runs off the right edge on purpose, but its contents stop at the page margin */
+/* Laptops: the folder runs off the right edge, but its contents keep a margin from the screen edge (the 40px is the part hidden off-screen) */
 @media (min-width: 821px) {
-  .f-front { padding-right: calc(52px + max(24px, (100vw - var(--wrap)) / 2 + 24px)); }
+  .f-front { padding-right: calc(40px + clamp(44px, 10vw - 70px, 120px)); }
+}
+/* Laptops: give the folder more of the row so the notes are not squeezed */
+@media (min-width: 981px) {
+  .experience { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 40px; }
+  .f-front { padding-left: 40px; column-gap: 28px; }
 }
 
 /* The letter line, upright */
