@@ -328,19 +328,22 @@ document.querySelectorAll(".brand").forEach((brand) => {
 /* How my logo was made */
 const STORY = [
   {
-    title: "1. Brainstorm",
+    title: "Brainstorm",
+    short: "Brainstorm",
     copy: "I tried cat elements on my name: ears on the k, whiskers around it, a paw over the i, a tail on the y, and ears on the “o” in Gao.",
     layout: "sketch",
     images: [["assets/story/brainstorm.webp", "Brainstorm page: a list of cat elements (ears, whiskers, tail, paw), KG and 高 monograms, a k with cat ears and whiskers, and kitty gao written with ears on the o, a paw over the i and a tail on the y"]]
   },
   {
-    title: "2. Sketch the chosen idea",
+    title: "Sketch the chosen idea",
+    short: "Sketch",
     copy: "Next, a detailed sketch of the chosen design on a grid: what if the “o” in Gao became a cat?",
     layout: "sketch",
     images: [["assets/story/sketch.webp", "Outlined sketch of the kitty gao wordmark on grid paper, with blue cat ears and a curled tail added to the o"]]
   },
   {
-    title: "3. Explore the options",
+    title: "Explore the options",
+    short: "Explore",
     copy: "I explored pointed ears, soft ears, a winking face and a single-line cat, and judged all of them both at full size and as a tiny browser-tab icon.",
     layout: "grid4",
     images: [
@@ -351,19 +354,22 @@ const STORY = [
     ]
   },
   {
-    title: "4. Spot the problem",
+    title: "Spot the problem",
+    short: "Spot the problem",
     copy: "Tall, pointed ears on a small round letter looked like devil horns, not a cat. Wider, shorter ears and a curled tail made it read as a cat.",
     layout: "single",
     images: [["assets/story/explore-pointy.svg?v=2", "The pointed-ear version that looked like devil horns"]]
   },
   {
-    title: "5. Make it one shape",
+    title: "Make it one shape",
+    short: "One shape",
     copy: "I rebuilt the cat on the “o” separately, so its thick-and-thin strokes match the other letters.",
     layout: "sketch",
     images: [["assets/story/illustrator.webp", "Illustrator mid-edit at 600%: the cat o selected with the Direct Selection tool, anchor points and one curve handle showing, guides at the baseline and x-height, and layers for tail, cat-o and kitty ga"]]
   },
   {
-    title: "6. The final mark",
+    title: "The final mark",
+    short: "Final mark",
     copy: "The finished logo, plus the cat on its own as an icon. Hover over the logo at the top of the page. It moves.",
     layout: "pair",
     images: [["assets/logo.svg", "Final kitty gao wordmark"], ["assets/icon.svg", "Cat icon"]]
@@ -372,14 +378,25 @@ const STORY = [
 
 const storyStage = document.getElementById("story-stage");
 const storySteps = document.getElementById("story-steps");
-const storyRange = document.getElementById("story-range");
+/* Stepper: a row of progress bars with step names. Bars fill up to the current step. */
+const stepBtns = [];
 const frames = STORY.map((step, i) => {
   const frame = el("div", { class: `story-frame ${step.layout}`, "aria-hidden": "true" },
     step.images.map(([src, alt]) => el("img", { src, alt, loading: "lazy" })));
   storyStage.append(frame);
-  const btn = el("button", { type: "button", "aria-label": step.title, text: String(i + 1) });
+  const btn = el("button", { type: "button", role: "tab", id: `story-tab-${i + 1}`, "aria-controls": "story-stage" });
+  btn.innerHTML = `<span class="st-bar" aria-hidden="true"><i></i></span><span class="st-num">Step ${i + 1}</span><span class="st-title">${step.short}</span>`;
   btn.addEventListener("click", () => showStep(i));
-  storySteps.append(el("li", {}, btn));
+  btn.addEventListener("keydown", (e) => {
+    const go = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: STORY.length - 1 }[e.key];
+    if (go === undefined) return;
+    e.preventDefault();
+    const n = (go + STORY.length) % STORY.length;
+    showStep(n);
+    stepBtns[n].focus();
+  });
+  stepBtns.push(btn);
+  storySteps.append(el("li", { role: "presentation" }, btn));
   return frame;
 });
 let storyAt = 0;
@@ -389,14 +406,15 @@ function showStep(i) {
     f.classList.toggle("active", n === i);
     f.setAttribute("aria-hidden", String(n !== i));
   });
-  storySteps.querySelectorAll("button").forEach((b, n) => {
-    if (n === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+  stepBtns.forEach((b, n) => {
+    b.dataset.state = n < i ? "completed" : n === i ? "active" : "inactive";
+    b.setAttribute("aria-selected", String(n === i));
+    b.tabIndex = n === i ? 0 : -1;
   });
-  storyRange.value = i + 1;
+  storyStage.setAttribute("aria-labelledby", `story-tab-${i + 1}`);
   document.getElementById("story-title-step").textContent = STORY[i].title;
   document.getElementById("story-copy").textContent = STORY[i].copy;
 }
-storyRange.addEventListener("input", () => showStep(Number(storyRange.value) - 1));
 showStep(0);
 
 /* The six steps stay tucked away until someone asks for them */
@@ -652,7 +670,7 @@ const storySection = document.getElementById("logo-story");
 let wheelAcc = 0;
 let wheelLock = 0;
 storyStage.addEventListener("wheel", (e) => {
-  const at = Number(storyRange.value) - 1;
+  const at = storyAt;
   const dir = Math.sign(e.deltaY);
   if (!dir || (dir > 0 && at >= STORY.length - 1) || (dir < 0 && at <= 0)) { wheelAcc = 0; return; }
   e.preventDefault();

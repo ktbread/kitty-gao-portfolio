@@ -130,10 +130,6 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .story-frame.sketch { padding: 0; }
 .story-frame.sketch { background: #FBF9F4; padding: 2%; }
 .story-frame.sketch img { width: 100%; height: 100%; object-fit: contain; }
-.story-steps { list-style: none; padding: 0; margin: 0 0 18px; display: flex; gap: 8px; flex-wrap: wrap; }
-.story-steps button { min-width: 44px; min-height: 44px; border-radius: 999px; border: 1px solid var(--ink); background: transparent; font: inherit; font-size: 15px; cursor: pointer; color: var(--ink); padding: 0 14px; }
-.story-steps button[aria-current="step"] { background: var(--klein); border-color: var(--klein); color: var(--paper); }
-.story-scrub input { width: 100%; accent-color: var(--klein); }
 .story-text h3 { font-size: 30px; margin: 22px 0 10px; }
 .story-text p { margin: 0; }
 
@@ -368,9 +364,9 @@ main section[id] { scroll-margin-top: 85px; }
 .icon { width: 18px; height: 18px; fill: currentColor; display: block; margin: auto; }
 .car-btn, .page-btn, .case-close { display: inline-flex; align-items: center; justify-content: center; }
 /* Pressed feedback on everything clickable */
-.btn, .car-btn, .page-btn, .lang-btn, .drawer-pull, .nav-cta, .story-steps button, .case-close { transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease; }
+.btn, .car-btn, .page-btn, .lang-btn, .drawer-pull, .nav-cta, .case-close { transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease; }
 .hotspot { transition: background-color 0.2s ease; }
-.btn:active, .car-btn:active, .page-btn:active, .lang-btn:active, .drawer-pull:active, .nav-cta:active, .story-steps button:active, .case-close:active, .ab-option:active { transform: translateY(1px) scale(0.98); }
+.btn:active, .car-btn:active, .page-btn:active, .lang-btn:active, .drawer-pull:active, .nav-cta:active, .case-close:active, .ab-option:active { transform: translateY(1px) scale(0.98); }
 /* Current section in the menu */
 .nav a[aria-current="true"] { color: var(--klein); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
 
@@ -882,7 +878,6 @@ main h2 { font-weight: 300; }
   .case-visual .case-note { margin-top: 16px; background: #FFFDF7; color: var(--ink); }
 
   /* Logo steps: the numbers are enough, no slider */
-  .story-scrub { display: none; }
   .story-stage { touch-action: pan-y; }
 
   /* Sketchbook: a swipe row, tap to enlarge */
@@ -1089,3 +1084,23 @@ main h2 { font-weight: 300; }
 
 /* While the research card unfolds, it reads as a blank sheet first */
 .rdlg.unfolding { background: #FFFDF7; background-image: linear-gradient(transparent 31px, #E3E8F4 32px); background-size: 100% 32px; box-shadow: 0 2px 2px rgba(22,32,46,.08), 0 30px 50px -24px rgba(22,32,46,.55); }
+
+/* Logo story stepper: thin progress bars with step names */
+.stepper-list { list-style: none; margin: 0 0 34px; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+.stepper-list button { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; width: 100%; padding: 8px 0 6px; border: 0; background: none; font: inherit; text-align: left; color: var(--stone); cursor: pointer; border-radius: 4px; }
+.st-bar { display: block; width: 100%; height: 4px; border-radius: 999px; background: #DDD6C8; overflow: hidden; }
+.st-bar i { display: block; height: 100%; width: 0; background: var(--klein); border-radius: inherit; transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.stepper-list button[data-state="completed"] .st-bar i, .stepper-list button[data-state="active"] .st-bar i { width: 100%; }
+.stepper-list button[data-state="completed"] .st-bar i { opacity: .45; }
+.st-num { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+.st-title { font-size: 15px; font-weight: 500; line-height: 1.25; }
+.stepper-list button[data-state="active"] { color: var(--ink); }
+.stepper-list button[data-state="active"] .st-num { color: var(--klein); }
+.stepper-list button:hover .st-title { color: var(--ink); }
+.stepper-list button:focus-visible { outline: 2px solid var(--klein); outline-offset: 4px; }
+@media (max-width: 720px) {
+  .stepper-list { gap: 6px; margin-bottom: 22px; }
+  .st-title { display: none; }
+  .st-num { font-size: 11px; letter-spacing: .02em; }
+}
+@media (prefers-reduced-motion: reduce) { .st-bar i { transition: none; } }

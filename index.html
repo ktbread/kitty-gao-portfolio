@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261202c">
+  <link rel="stylesheet" href="styles.css?v=20261205a">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -228,11 +228,10 @@
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
       <div class="story-drawer" id="story-drawer" aria-hidden="true" inert>
+      <nav class="stepper" aria-label="Logo process"><ol class="stepper-list" id="story-steps" role="tablist"></ol></nav>
       <div class="story-body">
-        <div class="story-stage-wrap"><div class="story-stage" id="story-stage"></div><p class="story-tip"><span class="on-desk">Scroll on the picture to step through, or pick a number.</span><span class="on-phone">Swipe the picture, or tap a number.</span></p></div>
+        <div class="story-stage-wrap"><div class="story-stage" id="story-stage" role="tabpanel" aria-labelledby="story-tab-1"></div><p class="story-tip"><span class="on-desk">Scroll on the picture to step through, or pick a step above.</span><span class="on-phone">Swipe the picture, or tap a step above.</span></p></div>
         <div class="story-side">
-          <ol class="story-steps" id="story-steps"></ol>
-          <label class="story-scrub"><span class="sr-only">Step</span><input type="range" id="story-range" min="1" max="6" value="1" step="1" aria-label="Logo process step"></label>
           <div class="story-text" aria-live="polite">
             <h3 id="story-title-step"></h3>
             <p id="story-copy"></p>
@@ -396,6 +395,6 @@
   </div>
 
 
-  <script src="script.js?v=20261202c"></script>
+  <script src="script.js?v=20261205a"></script>
 </body>
 </html>
