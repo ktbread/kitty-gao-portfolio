@@ -160,6 +160,25 @@ POSTERS.forEach((poster, i) => {
   els.forEach((e) => io.observe(e));
 })();
 function reduceMotionNow() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+/* Open or close a panel at its real height: measure before and after the change, then animate between them */
+const EASE_OUT = "cubic-bezier(.16, 1, .3, 1)";
+function morph(node, change, dur = 480) {
+  if (reduceMotionNow() || !node.animate) { change(); return; }
+  if (node._morph) node._morph.cancel();
+  const props = ["height", "opacity", "paddingTop", "paddingBottom", "marginTop", "marginBottom"];
+  const read = () => { const cs = getComputedStyle(node); const o = {}; props.forEach((p) => o[p] = p === "height" ? node.offsetHeight + "px" : cs[p]); return o; };
+  const from = read();
+  change();
+  const to = read();
+  const prevOverflow = node.style.overflow;
+  node.style.overflow = "hidden";
+  const anim = node._morph = node.animate([from, to], { duration: dur, easing: EASE_OUT });
+  anim.onfinish = anim.oncancel = () => { node.style.overflow = prevOverflow; if (node._morph === anim) node._morph = null; };
+}
+function fadeSwap(node) {
+  if (reduceMotionNow() || !node.animate) return;
+  node.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 320, easing: EASE_OUT });
+}
 
 /* "Also" links under the posters open the full portfolio at that section */
 document.querySelectorAll("[data-more]").forEach((b) => b.addEventListener("click", (e) => {
@@ -404,6 +423,7 @@ function showStep(i) {
   storyAt = i;
   frames.forEach((f, n) => {
     f.classList.toggle("active", n === i);
+    f.classList.toggle("before", n < i);
     f.setAttribute("aria-hidden", String(n !== i));
   });
   stepBtns.forEach((b, n) => {
@@ -412,8 +432,8 @@ function showStep(i) {
     b.tabIndex = n === i ? 0 : -1;
   });
   storyStage.setAttribute("aria-labelledby", `story-tab-${i + 1}`);
-  document.getElementById("story-title-step").textContent = STORY[i].title;
-  document.getElementById("story-copy").textContent = STORY[i].copy;
+  const tEl = document.getElementById("story-title-step"), cEl = document.getElementById("story-copy");
+  if (tEl.textContent !== STORY[i].title) { tEl.textContent = STORY[i].title; cEl.textContent = STORY[i].copy; fadeSwap(tEl); fadeSwap(cEl); }
 }
 showStep(0);
 
@@ -422,13 +442,14 @@ const storyPull = document.getElementById("story-pull");
 const storyDrawer = document.getElementById("story-drawer");
 const storyPreview = document.getElementById("story-preview");
 storyPull.addEventListener("click", () => {
-  const open = storyDrawer.classList.toggle("open");
-  storyPreview.classList.toggle("tucked", open);
+  const open = !storyDrawer.classList.contains("open");
+  if (open) showStep(0);
+  morph(storyPreview, () => storyPreview.classList.toggle("tucked", open), 420);
+  morph(storyDrawer, () => storyDrawer.classList.toggle("open", open), 560);
   storyPull.setAttribute("aria-expanded", String(open));
   storyDrawer.setAttribute("aria-hidden", String(!open));
   storyDrawer.inert = !open;
   storyPull.querySelector("span").textContent = open ? "Hide the steps" : "See how I got there";
-  if (open) showStep(0);
 });
 
 /* A/B test */
@@ -557,8 +578,16 @@ function openArt(i) {
 }
 document.getElementById("art-prev").addEventListener("click", () => showArt(artAt - 1));
 document.getElementById("art-next").addEventListener("click", () => showArt(artAt + 1));
-document.getElementById("art-close").addEventListener("click", () => artView.close());
-artView.addEventListener("click", (e) => { if (e.target === artView) artView.close(); });
+function closeArt() {
+  if (!artView.open || artView._closing) return;
+  if (reduceMotionNow()) { artView.close(); return; }
+  artView._closing = true;
+  const a = artView.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-in" });
+  a.onfinish = () => { artView._closing = false; artView.close(); };
+}
+document.getElementById("art-close").addEventListener("click", closeArt);
+artView.addEventListener("click", (e) => { if (e.target === artView) closeArt(); });
+artView.addEventListener("cancel", (e) => { e.preventDefault(); closeArt(); });
 artView.addEventListener("keydown", (e) => {
   if (e.key === "ArrowLeft") showArt(artAt - 1);
   if (e.key === "ArrowRight") showArt(artAt + 1);
@@ -604,7 +633,8 @@ SKETCHES.forEach((s, i) => {
   board.append(card);
 });
 pull.addEventListener("click", () => {
-  const open = sketchbook.classList.toggle("open");
+  const open = !sketchbook.classList.contains("open");
+  morph(sketchbook, () => sketchbook.classList.toggle("open", open), 520);
   pull.setAttribute("aria-expanded", String(open));
   sketchbook.setAttribute("aria-hidden", String(!open));
   pull.querySelector("span").textContent = open ? "Close my sketchbook" : "Open my sketchbook";
@@ -615,7 +645,8 @@ document.querySelectorAll(".fitem").forEach((item) => {
   const h = item.querySelector("h3");
   const more = el("button", { type: "button", class: "fmore", "aria-expanded": "false", text: "Details" });
   more.addEventListener("click", () => {
-    const open = item.classList.toggle("open");
+    const open = !item.classList.contains("open");
+    morph(item, () => item.classList.toggle("open", open), 380);
     more.setAttribute("aria-expanded", String(open));
     more.textContent = open ? "Hide details" : "Details";
   });
@@ -630,7 +661,8 @@ POSTS.forEach((post, i) => {
   const toggle = el("button", { class: "link-btn", type: "button", "aria-pressed": "false", text: "30-second version" });
   toggle.addEventListener("click", () => {
     brief = !brief;
-    body.textContent = brief ? post.short : post.long;
+    morph(body, () => { body.textContent = brief ? post.short : post.long; }, 420);
+    fadeSwap(body);
     toggle.textContent = brief ? "Full intro" : "30-second version";
     toggle.setAttribute("aria-pressed", String(brief));
   });
