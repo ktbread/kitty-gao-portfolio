@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mockup: How this site got made</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* A plain-HTML copy of evilrabbit's Lifeline (desktop, embedded mode), in this site's colours and fonts */
+:root { --cream: #FAF8F3; --ink: #16202E; --stone: #5E5D57; --muted: #8A877F; --klein: #002FA7;
+  --serif: "Newsreader", Georgia, serif; --sans: "DM Sans", system-ui, sans-serif; --rail: 5rem; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cream); color: var(--ink); font: 400 16px/1.6 var(--sans); }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+.mock-label { display: inline-block; margin: 0 0 18px; padding: 4px 10px; background: #fff; border: 1px dashed #C9C2B4; font: 500 12px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--stone); }
+h2 { font: 300 clamp(40px, 5vw, 64px)/1.02 var(--serif); letter-spacing: -.02em; margin: 0 0 14px; }
+.spacer { height: 70vh; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+
+/* Lifeline */
+.ll { position: relative; overflow: hidden; user-select: none; touch-action: pan-y; padding-top: 20px; cursor: grab; }
+.ll.dragging { cursor: grabbing; }
+.ll.waiting { visibility: hidden; }
+.ll-track { position: relative; display: flex; align-items: flex-start; width: max-content; will-change: transform; }
+.ll-labels { position: relative; z-index: 20; flex: none; width: 72px; background: var(--cream); will-change: transform; }
+.ll-labels p { margin: 0; font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.ll-labels p:first-child { height: 16px; line-height: 16px; margin-bottom: 20px; }
+.ll-labels p:last-child { height: 20px; line-height: 20px; margin-bottom: 24px; }
+.ll-body { position: relative; }
+.ll-rail { position: absolute; left: 0; right: 0; top: var(--rail); height: 1px; overflow: hidden; pointer-events: none; }
+.ll-rail i { display: block; height: 1px; border-top: 1px dashed #CFC8BA; transform-origin: left center; }
+.ll-cols { position: relative; display: flex; align-items: flex-start; }
+.ll-col { position: relative; flex: none; padding-right: 32px; transition: opacity .3s ease-out; }
+.ll-col .tick { position: absolute; left: 0; top: var(--rail); z-index: 10; width: 1px; height: 10px; transform: translateY(-50%); background: #B9B2A4; transition: background .3s; }
+.ll-col:hover .tick { background: var(--stone); }
+.ll-col .age { margin: 0 0 20px; height: 16px; font: 500 11px/16px var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); transition: color .3s; }
+.ll-col .yr { margin: 0 0 24px; height: 20px; white-space: nowrap; font: 500 15px/20px var(--sans); font-variant-numeric: tabular-nums; color: var(--muted); transition: color .3s; }
+.ll-col .ev { position: relative; padding: 24px 0 40px; color: var(--muted); transition: color .3s; }
+.ll-col .ev > div { min-height: 3.25rem; }
+.ll-col .ev p { margin: 0 0 16px; max-width: 18rem; font-size: 14px; line-height: 1.55; letter-spacing: -.01em; }
+.ll-col:hover .age, .ll-col:hover .yr, .ll-col:hover .ev { color: var(--ink); }
+.ll-col .ev p.fx { cursor: pointer; }
+.ll-col .yr .q { color: #B5462F; margin-left: 1px; }
+.ll-col .tag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+
+/* intro */
+@keyframes ll-marker-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+@keyframes ll-labels-in { from { opacity: 0; } to { opacity: 1; } }
+.ll.intro .ll-col > .inner { opacity: 0; animation: ll-marker-in var(--fade, 420ms) cubic-bezier(.22, 1, .36, 1) forwards; animation-delay: var(--delay, 0ms); }
+.ll.intro .ll-labels > div { opacity: 0; animation: ll-labels-in 600ms cubic-bezier(.22, 1, .36, 1) forwards; }
+.ll-fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+</style>
+</head>
+<body>
+<div class="wrap" style="padding-top:80px">
+  <p class="mock-label">Mockup B · the timeline, copied from Lifeline</p>
+  <h2>How this site got made.</h2>
+</div>
+<section class="ll waiting" id="ll" aria-label="How this site got made" tabindex="0">
+  <div class="ll-track" id="ll-track">
+    <div class="ll-labels" id="ll-labels"><div><p>Week</p><p>Date</p></div></div>
+    <div class="ll-body"><div class="ll-rail"><i id="ll-rail"></i></div><div class="ll-cols" id="ll-cols"></div></div>
+  </div>
+</section>
+<div class="spacer">(the rest of the page)</div>
+<canvas class="ll-fx" id="ll-fx"></canvas>
+<script>
+/* ---- content: one column per week, empty weeks are just ticks ---- */
+const START = new Date(2026, 8, 28);           // Mon Sep 28 2026
+const WEEKS = 17;                               // to mid-January 2027
+const EVENTS = {
+  0:  { guess: true, events: ["Started the logo. Cat ears, whiskers and a tail on my name. It took weeks, with a long pause in the middle."] },
+  2:  { guess: true, events: ["First version online. I coded it on GitHub and Vercel instead of using a template."] },
+  3:  { events: ["Wrote the letter, “Why I built this site,” instead of a bio."] },
+  5:  { events: ["Took “portfolio” out of the link. It's a personal site now."] },
+  7:  { events: ["Added my research. The report belongs to faculty, so I showed how I did it, not what I found."] },
+  9:  { events: ["I used to be against AI in design work. I'm still not a fan of vibe coding. I built this site with it anyway.",
+                 "Every interview asks how I use AI, and almost every course has a module on it. So here's my honest answer: I decided what this site says and how it looks. AI wrote a lot of the code. When it got something wrong, like how my research worked or copy that didn't sound like me, I fixed it.",
+                 "Some days it feels like everyone is being pushed along and no one is really in control. I don't have an answer to that yet.",
+                 "<span class='tag'>Draft · rewrite in your words</span>"] },
+  10: { events: ["Added side projects, starting with Stampy."] },
+  14: { events: [{ text: "Off to Hong Kong. 🎆", fx: true }] }
+};
+const fmt = (d) => d.toLocaleString("en", { month: "short", day: "numeric" });
+const markers = [];
+for (let w = 0; w < WEEKS; w++) {
+  const d = new Date(START); d.setDate(d.getDate() + w * 7);
+  const m = EVENTS[w];
+  markers.push({ age: w + 1, label: fmt(d), guess: m && m.guess, events: m ? m.events : [] });
+}
+/* Lifeline's width rule: empty columns 80px, columns with content 290 to 420px by the gap to the next one */
+const widths = markers.map((m, i) => {
+  const has = m.events.length > 0;
+  const nextIdx = markers.findIndex((n, j) => j > i && n.events.length);
+  if (i === markers.length - 1) return has ? 360 : 80;
+  if (!has) return 80;
+  const gap = nextIdx === -1 ? 1 : nextIdx - i;
+  return Math.min(420, Math.max(290, gap * 36));
+});
+
+/* ---- build ---- */
+const sec = document.getElementById("ll"), track = document.getElementById("ll-track"), labels = document.getElementById("ll-labels");
+const cols = document.getElementById("ll-cols"), rail = document.getElementById("ll-rail");
+const colEls = markers.map((m, i) => {
+  const c = document.createElement("div"); c.className = "ll-col"; c.style.width = widths[i] + "px";
+  const ev = m.events.map((e) => typeof e === "string" ? `<p>${e}</p>` : `<p class="fx" data-fx>${e.text}</p>`).join("");
+  c.innerHTML = `<div class="inner"><span class="tick"></span><p class="age">${m.age}</p><p class="yr">${m.label}${m.guess ? '<span class="q">?</span>' : ""}</p><div class="ev"><div>${ev}</div></div></div>`;
+  cols.append(c); return c;
+});
+
+/* ---- motion constants, as in Lifeline ---- */
+const FADE_ZONE = 200, LEFT_EXIT_FADE_ZONE = 400, WHEEL_SPEED = 1.4, FRICTION = 0.94, MIN_V = 0.025, START_INSET = 24;
+const RAIL_MS = 3200, SLOW_N = 5, SLOW_FADE = 720, FAST_FADE = 280;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const snap = (v) => { const r = devicePixelRatio || 1; return Math.round(v * r) / r; };
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+
+let x = 0, max = 0, vel = 0, raf = 0, rest = [];
+function measure() {
+  const W = sec.clientWidth, total = track.scrollWidth;
+  max = Math.max(0, total - W + START_INSET);
+  rest = colEls.map((c) => c.offsetLeft + labels.offsetWidth + START_INSET);
+}
+function apply() {
+  track.style.transform = `translate3d(${snap(START_INSET - x)}px,0,0)`;
+  labels.style.transform = `translate3d(${snap(x)}px,0,0)`;           // the Week/Date labels stay pinned
+  const W = sec.clientWidth, shield = labels.offsetWidth + START_INSET;
+  colEls.forEach((c, i) => {
+    const left = rest[i] - x, center = left + 40;
+    let o = 1;
+    if (left < rest[i]) {                                               // fade out only as it is carried left
+      const zone = Math.min(LEFT_EXIT_FADE_ZONE, rest[i] - shield);
+      if (left < shield + zone && zone > 0) o = clamp((left - shield) / zone, 0, 1);
+    }
+    if (center > W - FADE_ZONE) o = Math.min(o, (W - center) / FADE_ZONE);
+    c.style.opacity = clamp(o, 0, 1);
+  });
+}
+function coast() {
+  if (Math.abs(vel) < MIN_V) { vel = 0; raf = 0; return; }
+  x = clamp(x + vel, 0, max); vel *= FRICTION;
+  if (x === 0 || x === max) vel = 0;
+  apply(); raf = requestAnimationFrame(coast);
+}
+function kick() { if (!raf) raf = requestAnimationFrame(coast); }
+
+/* wheel: vertical scrolls back through time; hands the wheel back to the page at either end */
+let introLock = true, lastWheel = 0, heldAt = 0;
+sec.addEventListener("wheel", (e) => {
+  if (introLock) { e.preventDefault(); return; }
+  const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+  const d = horiz ? e.deltaX : -e.deltaY;
+  const now = performance.now();
+  const atEnd = (d > 0 && x >= max - 0.5) || (d < 0 && x <= 0.5);
+  if (atEnd && !horiz) {
+    if (!heldAt) heldAt = now;
+    if (now - lastWheel > 260 || now - heldAt > 900) { lastWheel = now; return; }   // release to the page
+    lastWheel = now; e.preventDefault(); return;
+  }
+  heldAt = 0; lastWheel = now;
+  e.preventDefault();
+  const step = d * WHEEL_SPEED;
+  x = clamp(x + step, 0, max); vel = vel * 0.65 + step * 0.35 * 0.5;
+  apply(); kick();
+}, { passive: false });
+
+/* drag with mouse or finger, then coast */
+let down = false, sx = 0, sxx = 0, lastX = 0, lastT = 0, axis = null;
+sec.addEventListener("pointerdown", (e) => {
+  if (introLock || e.target.closest("[data-fx]")) return;
+  down = true; axis = e.pointerType === "mouse" ? "x" : null; sx = e.clientX; sxx = x; lastX = e.clientX; lastT = performance.now(); vel = 0;
+  if (e.pointerType === "mouse") { sec.setPointerCapture(e.pointerId); sec.classList.add("dragging"); }
+});
+sec.addEventListener("pointermove", (e) => {
+  if (!down) return;
+  if (!axis) { if (Math.abs(e.clientX - sx) > 8) { axis = "x"; sec.setPointerCapture(e.pointerId); } else return; }
+  const speed = e.pointerType === "mouse" ? 1 : 1.15;
+  x = clamp(sxx - (e.clientX - sx) * speed, 0, max);
+  const now = performance.now(); vel = -(e.clientX - lastX) / Math.max(1, now - lastT) * 16.67 * speed; lastX = e.clientX; lastT = now;
+  apply();
+});
+const up = () => { if (!down) return; down = false; sec.classList.remove("dragging"); if (Math.abs(vel) > 0.08) kick(); };
+sec.addEventListener("pointerup", up); sec.addEventListener("pointercancel", up);
+sec.addEventListener("keydown", (e) => {
+  const d = { ArrowRight: 160, ArrowLeft: -160, Home: -1e6, End: 1e6 }[e.key]; if (d === undefined) return;
+  e.preventDefault(); vel = 0; const from = x, to = clamp(x + d, 0, max), t0 = performance.now();
+  const go = (t) => { const k = smooth((t - t0) / 420); x = from + (to - from) * k; apply(); if (k < 1) requestAnimationFrame(go); };
+  requestAnimationFrame(go);
+});
+
+/* ---- intro: the rail draws from the start to the present, the track follows, markers fade in as it passes ---- */
+function intro() {
+  measure();
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  sec.classList.remove("waiting");
+  if (reduce) { x = max; rail.style.transform = "scaleX(1)"; apply(); introLock = false; return; }
+  const total = widths.reduce((a, b) => a + b, 0);
+  const slowW = widths.slice(0, SLOW_N).reduce((a, b) => a + b, 0);
+  const power = Math.log(slowW / total) / Math.log(smooth(0.38));
+  const prog = (ms) => clamp(Math.pow(smooth(ms / RAIL_MS), power), 0, 1);
+  const msAt = (p) => { let lo = 0, hi = RAIL_MS; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (prog(m) < p) lo = m; else hi = m; } return (lo + hi) / 2; };
+  let acc = 0;
+  colEls.forEach((c, i) => {
+    const fade = i < SLOW_N ? SLOW_FADE : Math.round(SLOW_FADE + (FAST_FADE - SLOW_FADE) * smooth(Math.min(1, (i - SLOW_N + 1) / 3)));
+    c.style.setProperty("--delay", Math.round(msAt(acc / total)) + "ms"); c.style.setProperty("--fade", fade + "ms");
+    acc += widths[i];
+  });
+  sec.classList.add("intro");
+  const t0 = performance.now();
+  const step = (t) => {
+    const p = prog(t - t0);
+    rail.style.transform = `scaleX(${p})`;
+    x = max * p; apply();
+    if (t - t0 < RAIL_MS) requestAnimationFrame(step); else { introLock = false; }
+  };
+  requestAnimationFrame(step);
+}
+measure(); apply();
+new IntersectionObserver(([en], io) => { if (en.isIntersecting) { io.disconnect(); intro(); } }, { rootMargin: "0px 0px 200px 0px" }).observe(sec);
+addEventListener("resize", () => { measure(); x = clamp(x, 0, max); apply(); });
+
+/* ---- fireworks on "Off to Hong Kong" ---- */
+const cv = document.getElementById("ll-fx"), cx = cv.getContext("2d"); let parts = [], fxRaf = 0;
+function sizeFx() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+sizeFx(); addEventListener("resize", sizeFx);
+const COLS = ["#002FA7", "#8FA6FF", "#F2C94C", "#E07A5F", "#16202E"];
+function burst(px, py) {
+  for (let j = 0; j < 42; j++) {
+    const a = (j / 42) * Math.PI * 2 + Math.random() * 0.15, s = 2.2 + Math.random() * 2.2;
+    parts.push({ x: px, y: py, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c: COLS[j % COLS.length] });
+  }
+  if (!fxRaf) fxRaf = requestAnimationFrame(drawFx);
+}
+function drawFx() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter((p) => p.life > 0);
+  parts.forEach((p) => { p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.vx *= 0.985; p.life -= 0.012; cx.globalAlpha = Math.max(0, p.life); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.x, p.y, 2.2, 0, 7); cx.fill(); });
+  fxRaf = parts.length ? requestAnimationFrame(drawFx) : 0;
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-fx]"); if (!t || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const r = t.getBoundingClientRect();
+  [[0, 0], [-90, -40], [80, -60]].forEach(([dx, dy], k) => setTimeout(() => burst(r.left + r.width / 2 + dx, r.top - 30 + dy), k * 220));
+});
+</script>
+</body>
+</html>

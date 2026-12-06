@@ -1,0 +1,27 @@
+/* MOCKUP ONLY: three ways to move from the letter line into the posters. Switch with ?t=1, ?t=2, ?t=3 */
+.mock-switch { position: fixed; z-index: 9999; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; background: #16202E; border-radius: 999px; box-shadow: 0 10px 30px rgba(0,0,0,.25); font: 500 13px "DM Sans", sans-serif; }
+.mock-switch a { color: #fff; text-decoration: none; padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+.mock-switch a.on { background: #fff; color: #16202E; }
+
+/* 1. The blue strike line keeps going and becomes the underline under "show up" */
+.t1 #letter-line, .t1 #work { position: relative; }
+.t1-path { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; z-index: 2; }
+.t1-path path { fill: none; stroke: var(--klein); stroke-width: 3; stroke-linecap: round; }
+.t1 #work-title .ink-line { background-image: none !important; }
+
+/* 2. The posters sit on a different surface: a pinboard wall with a torn paper edge */
+.t2 #work { position: relative; isolation: isolate; margin-top: 70px; }
+.t2 #work::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  background: #E9E1D1 radial-gradient(rgba(120,96,60,.09) 1px, transparent 1.4px) 0 0 / 9px 9px; }
+.t2 #work::after { content: ""; position: absolute; z-index: -1; top: -15px; left: 50%; width: 100vw; height: 16px; transform: translateX(-50%); background: #E9E1D1;
+  clip-path: polygon(0 100%, 0 55%, 2% 30%, 4% 62%, 6% 20%, 8% 58%, 10% 35%, 12% 70%, 14% 25%, 16% 52%, 18% 15%, 20% 60%, 22% 38%, 24% 72%, 26% 22%, 28% 55%, 30% 30%, 32% 65%, 34% 18%, 36% 50%, 38% 35%, 40% 68%, 42% 25%, 44% 58%, 46% 12%, 48% 52%, 50% 32%, 52% 66%, 54% 24%, 56% 56%, 58% 36%, 60% 70%, 62% 20%, 64% 55%, 66% 30%, 68% 62%, 70% 16%, 72% 50%, 74% 38%, 76% 68%, 78% 26%, 80% 58%, 82% 20%, 84% 54%, 86% 34%, 88% 66%, 90% 22%, 92% 56%, 94% 30%, 96% 62%, 98% 26%, 100% 50%, 100% 100%); }
+.t2 .wall-head { position: relative; }
+.t2 .wall-head::before { content: ""; position: absolute; top: -88px; left: -6px; width: 110px; height: 28px; background: rgba(143,166,255,.5); transform: rotate(-4deg); }
+.t2 #letter-line { padding-bottom: 90px; }
+
+/* 3. Everything on one left edge, no decoration */
+.t3 #letter-line { text-align: left; max-width: var(--wrap); padding-left: 24px; padding-right: 24px; padding-bottom: 0; }
+.t3 .wq-labels { justify-content: flex-start; }
+.t3 .wq-q { margin: 0; max-width: 22ch; }
+.t3 #work.work { padding-top: 96px; }
+@media (min-width: 821px) { .t3 #letter-line { padding-top: 140px; } }
