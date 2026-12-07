@@ -1121,3 +1121,13 @@ main h2 { font-weight: 300; }
 .story-frame.before { transform: translateX(-22px); }
 .story-frame.active { transform: none; }
 @media (prefers-reduced-motion: reduce) { .story-frame, .story-frame.before { transform: none; transition: opacity .2s linear; } }
+
+/* Posters sit on a page of grid paper with a rough top edge, so the section starts like a new sheet */
+#work.work { position: relative; isolation: isolate; margin-top: 70px; }
+#work.work::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  background: linear-gradient(#E4DDCF 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, #E4DDCF 1px, transparent 1px) 0 0 / 24px 100%, #FFFDF8; }
+#work.work::after { content: ""; position: absolute; z-index: -1; top: -10px; left: 50%; width: 100vw; height: 11px; transform: translateX(-50%); background: #FFFDF8;
+  clip-path: polygon(0 100%, 0 60%, 3% 45%, 6% 65%, 9% 40%, 12% 60%, 15% 48%, 18% 66%, 21% 42%, 24% 58%, 27% 46%, 30% 64%, 33% 40%, 36% 60%, 39% 50%, 42% 66%, 45% 44%, 48% 60%, 51% 46%, 54% 64%, 57% 42%, 60% 60%, 63% 48%, 66% 66%, 69% 40%, 72% 58%, 75% 46%, 78% 64%, 81% 44%, 84% 60%, 87% 48%, 90% 64%, 93% 42%, 96% 58%, 100% 50%, 100% 100%); }
+#work-title .ink-line { --cream: #FFFDF8; }
+#letter-line { padding-bottom: 90px; }
+@media (max-width: 820px) { #work.work { margin-top: 44px; } #letter-line { padding-bottom: 56px; } }
