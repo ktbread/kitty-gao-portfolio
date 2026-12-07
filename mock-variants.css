@@ -9,19 +9,50 @@
 .t1-path path { fill: none; stroke: var(--klein); stroke-width: 3; stroke-linecap: round; }
 .t1 #work-title .ink-line { background-image: none !important; }
 
-/* 2. The posters sit on a different surface: a pinboard wall with a torn paper edge */
-.t2 #work { position: relative; isolation: isolate; margin-top: 70px; }
-.t2 #work::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
-  background: #E9E1D1 radial-gradient(rgba(120,96,60,.09) 1px, transparent 1.4px) 0 0 / 9px 9px; }
-.t2 #work::after { content: ""; position: absolute; z-index: -1; top: -15px; left: 50%; width: 100vw; height: 16px; transform: translateX(-50%); background: #E9E1D1;
-  clip-path: polygon(0 100%, 0 55%, 2% 30%, 4% 62%, 6% 20%, 8% 58%, 10% 35%, 12% 70%, 14% 25%, 16% 52%, 18% 15%, 20% 60%, 22% 38%, 24% 72%, 26% 22%, 28% 55%, 30% 30%, 32% 65%, 34% 18%, 36% 50%, 38% 35%, 40% 68%, 42% 25%, 44% 58%, 46% 12%, 48% 52%, 50% 32%, 52% 66%, 54% 24%, 56% 56%, 58% 36%, 60% 70%, 62% 20%, 64% 55%, 66% 30%, 68% 62%, 70% 16%, 72% 50%, 74% 38%, 76% 68%, 78% 26%, 80% 58%, 82% 20%, 84% 54%, 86% 34%, 88% 66%, 90% 22%, 92% 56%, 94% 30%, 96% 62%, 98% 26%, 100% 50%, 100% 100%); }
-.t2 .wall-head { position: relative; }
-.t2 .wall-head::before { content: ""; position: absolute; top: -88px; left: -6px; width: 110px; height: 28px; background: rgba(143,166,255,.5); transform: rotate(-4deg); }
-.t2 #letter-line { padding-bottom: 90px; }
+/* 2. The posters sit on their own surface. Five styles: 2a to 2e */
+.wallv #work { position: relative; isolation: isolate; margin-top: 70px; }
+.wallv #work::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: var(--wall-bg); }
+.wallv #letter-line { padding-bottom: 90px; }
+.wallv .wall-head { position: relative; }
 
-/* 3. Everything on one left edge, no decoration */
-.t3 #letter-line { text-align: left; max-width: var(--wrap); padding-left: 24px; padding-right: 24px; padding-bottom: 0; }
-.t3 .wq-labels { justify-content: flex-start; }
-.t3 .wq-q { margin: 0; max-width: 22ch; }
-.t3 #work.work { padding-top: 96px; }
-@media (min-width: 821px) { .t3 #letter-line { padding-top: 140px; } }
+/* 2a cork board: warm speckled cork, straight edge, a row of pins along the top */
+.t2a { --wall-bg: #C99A63 radial-gradient(rgba(90,55,20,.35) 1px, transparent 1.6px) 0 0 / 7px 7px, #C99A63; }
+.t2a #work::before { background: radial-gradient(rgba(90,55,20,.32) 1px, transparent 1.6px) 0 0 / 7px 7px, radial-gradient(rgba(255,235,200,.35) 1px, transparent 1.8px) 3px 4px / 11px 11px, #C99A63; box-shadow: inset 0 10px 18px -10px rgba(60,35,10,.45); }
+.t2a #work::after { content: ""; position: absolute; z-index: -1; top: -8px; left: 50%; width: 100vw; height: 8px; transform: translateX(-50%); background: #8C6239; }
+.t2a #work-title, .t2a .wall-head > p { color: #2A1D10; }
+.t2a .wall-head > p { color: #4A3520; }
+
+/* 2b kraft paper: brown paper with fibres and a torn top edge */
+.t2b #work::before { background: repeating-linear-gradient(92deg, rgba(255,255,255,.05) 0 2px, transparent 2px 7px), radial-gradient(rgba(70,45,20,.12) 1px, transparent 1.5px) 0 0 / 5px 5px, #D8BE96; }
+.t2b #work::after { content: ""; position: absolute; z-index: -1; top: -15px; left: 50%; width: 100vw; height: 16px; transform: translateX(-50%); background: #D8BE96; clip-path: polygon(0 100%, 0 55%, 2% 30%, 4% 62%, 6% 20%, 8% 58%, 10% 35%, 12% 70%, 14% 25%, 16% 52%, 18% 15%, 20% 60%, 22% 38%, 24% 72%, 26% 22%, 28% 55%, 30% 30%, 32% 65%, 34% 18%, 36% 50%, 38% 35%, 40% 68%, 42% 25%, 44% 58%, 46% 12%, 48% 52%, 50% 32%, 52% 66%, 54% 24%, 56% 56%, 58% 36%, 60% 70%, 62% 20%, 64% 55%, 66% 30%, 68% 62%, 70% 16%, 72% 50%, 74% 38%, 76% 68%, 78% 26%, 80% 58%, 82% 20%, 84% 54%, 86% 34%, 88% 66%, 90% 22%, 92% 56%, 94% 30%, 96% 62%, 98% 26%, 100% 50%, 100% 100%); }
+.t2b .wall-head::before { content: ""; position: absolute; top: -88px; left: -6px; width: 110px; height: 28px; background: rgba(143,166,255,.55); transform: rotate(-4deg); }
+
+/* 2c Klein blue wall: the posters on the site's own blue */
+.t2c #work::before { background: radial-gradient(rgba(255,255,255,.06) 1px, transparent 1.4px) 0 0 / 10px 10px, #002FA7; }
+.t2c #work-title { color: #FAF8F3; }
+.t2c #work-title .ink-line { background-image: linear-gradient(#8FA6FF, #8FA6FF) !important; }
+.t2c .wall-head > p { color: rgba(250,248,243,.75); }
+.t2c #work a:not(.wall a) { color: #fff; }
+.t2c .wall-cat { filter: invert(1) brightness(1.6); }
+
+/* 2d cutting mat: green self-healing mat with a measuring grid, like a design desk */
+.t2d #work::before { background:
+    linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px) 0 0 / 100% 80px,
+    linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px) 0 0 / 80px 100%,
+    linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px) 0 0 / 100% 16px,
+    linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px) 0 0 / 16px 100%,
+    #2F5D4A; }
+.t2d #work-title { color: #F3F1EA; }
+.t2d #work-title .ink-line { background-image: linear-gradient(#F2C94C, #F2C94C) !important; }
+.t2d .wall-head > p { color: rgba(243,241,234,.75); }
+.t2d #work a:not(.wall a) { color: #F2C94C; }
+.t2d .wall-cat { filter: invert(1) brightness(1.6); }
+
+/* 2e sketchbook page: light grid paper with a deckled edge, closest to the sketchbook section */
+.t2e #work::before { background: linear-gradient(#E4DDCF 1px, transparent 1px) 0 0 / 100% 24px, linear-gradient(90deg, #E4DDCF 1px, transparent 1px) 0 0 / 24px 100%, #FFFDF8; box-shadow: 0 -1px 0 #E4DDCF; }
+.t2e #work::after { content: ""; position: absolute; z-index: -1; top: -10px; left: 50%; width: 100vw; height: 11px; transform: translateX(-50%); background: #FFFDF8; clip-path: polygon(0 100%, 0 60%, 3% 45%, 6% 65%, 9% 40%, 12% 60%, 15% 48%, 18% 66%, 21% 42%, 24% 58%, 27% 46%, 30% 64%, 33% 40%, 36% 60%, 39% 50%, 42% 66%, 45% 44%, 48% 60%, 51% 46%, 54% 64%, 57% 42%, 60% 60%, 63% 48%, 66% 66%, 69% 40%, 72% 58%, 75% 46%, 78% 64%, 81% 44%, 84% 60%, 87% 48%, 90% 64%, 93% 42%, 96% 58%, 100% 50%, 100% 100%); }
+.t2c #work .also, .t2d #work .also { color: rgba(250,248,243,.75); }
+.t2c #work .also .link-btn { color: #fff; } .t2d #work .also .link-btn { color: #F2C94C; }
+/* the underline cuts round the letters using the background colour, so match it per wall */
+.t2a #work-title .ink-line { --cream: #C99A63; } .t2b #work-title .ink-line { --cream: #D8BE96; }
+.t2c #work-title .ink-line { --cream: #002FA7; } .t2d #work-title .ink-line { --cream: #2F5D4A; } .t2e #work-title .ink-line { --cream: #FFFDF8; }

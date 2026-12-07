@@ -145,12 +145,12 @@ function coast() {
 }
 function kick() { if (!raf) raf = requestAnimationFrame(coast); }
 
-/* wheel: vertical scrolls back through time; hands the wheel back to the page at either end */
+/* wheel: scrolling down moves forward in time; hands the wheel back to the page at either end */
 let introLock = true, lastWheel = 0, heldAt = 0;
 sec.addEventListener("wheel", (e) => {
   if (introLock) { e.preventDefault(); return; }
   const horiz = Math.abs(e.deltaX) > Math.abs(e.deltaY);
-  const d = horiz ? e.deltaX : -e.deltaY;
+  const d = horiz ? e.deltaX : e.deltaY;
   const now = performance.now();
   const atEnd = (d > 0 && x >= max - 0.5) || (d < 0 && x <= 0.5);
   if (atEnd && !horiz) {
@@ -189,12 +189,13 @@ sec.addEventListener("keydown", (e) => {
   requestAnimationFrame(go);
 });
 
-/* ---- intro: the rail draws from the start to the present, the track follows, markers fade in as it passes ---- */
+/* ---- intro: the timeline stays at the start. The rail draws itself out and markers fade in as it passes; nothing scrolls on its own ---- */
 function intro() {
   measure();
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   sec.classList.remove("waiting");
-  if (reduce) { x = max; rail.style.transform = "scaleX(1)"; apply(); introLock = false; return; }
+  introLock = false;
+  if (reduce) { x = 0; rail.style.transform = "scaleX(1)"; apply(); return; }
   const total = widths.reduce((a, b) => a + b, 0);
   const slowW = widths.slice(0, SLOW_N).reduce((a, b) => a + b, 0);
   const power = Math.log(slowW / total) / Math.log(smooth(0.38));
@@ -211,8 +212,7 @@ function intro() {
   const step = (t) => {
     const p = prog(t - t0);
     rail.style.transform = `scaleX(${p})`;
-    x = max * p; apply();
-    if (t - t0 < RAIL_MS) requestAnimationFrame(step); else { introLock = false; }
+    if (t - t0 < RAIL_MS) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }

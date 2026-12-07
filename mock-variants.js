@@ -2,8 +2,9 @@
 (() => {
   const t = new URLSearchParams(location.search).get("t") || "1";
   document.documentElement.classList.add("t" + t);
+  if (t.startsWith("2")) document.documentElement.classList.add("wallv");
   const sw = document.createElement("nav"); sw.className = "mock-switch";
-  [["1", "1 · Line carries on"], ["2", "2 · Pinboard wall"], ["3", "3 · One left edge"]].forEach(([k, label]) => {
+  [["1", "1 · Line"], ["2a", "2a · Cork"], ["2b", "2b · Kraft"], ["2c", "2c · Blue"], ["2d", "2d · Cutting mat"], ["2e", "2e · Grid paper"]].forEach(([k, label]) => {
     const a = document.createElement("a"); a.href = "?t=" + k + "#letter-line"; a.textContent = label; if (k === t) a.className = "on"; sw.append(a);
   });
   document.body.append(sw);
