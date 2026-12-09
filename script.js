@@ -148,7 +148,7 @@ POSTERS.forEach((poster, i) => {
     el("span", { class: "tag" }, [el("b", { text: tag[0] }), document.createTextNode(" " + tag[1]), el("span", { class: "go", text: "How I designed it →" })])
   ]);
   btn.setAttribute("aria-label", `${poster.title}, ${type}, ${year}. ${poster.result} Open case study`);
-  btn.addEventListener("click", () => openCase(i));
+  btn.addEventListener("click", () => openCase(i, btn));
   wall.append(btn);
 });
 
@@ -215,7 +215,7 @@ function placeNote() {
 placeNote();
 phoneMQ.addEventListener("change", placeNote);
 
-function openCase(i) {
+function openCase(i, fromPoster) {
   const p = POSTERS[i];
   trackEvent("Poster opened", { poster: p.title });
   const [kOrg, kType, kYear] = p.kicker.split(" · ");
@@ -248,7 +248,69 @@ function openCase(i) {
   placeNote();
   note.innerHTML = DEFAULT_NOTE;
 
-  dialog.showModal();
+  if (fromPoster && !reduceMotion.matches && dialog.animate) flipOpen(fromPoster);
+  else dialog.showModal();
+}
+
+/* Clicking a poster: the poster lifts off the wall, grows towards the middle of the screen
+   and turns over like a card. Its back is the case study. Closing turns it back and returns it to the wall. */
+const FLIP_EASE = "cubic-bezier(.2, .7, .2, 1)";
+let flipFrom = null;
+function flipCard(sheet) {
+  const r = sheet.getBoundingClientRect();
+  const card = el("div", { class: "flip-card" }, [el("img", { src: sheet.querySelector("img").src, alt: "" })]);
+  document.body.append(card);
+  return { card, r };
+}
+/* the card grows to a big poster in the middle of the screen, keeping the poster's shape */
+function targetRect(r) {
+  const h = Math.min(innerHeight - 64, 720), w = Math.min(innerWidth - 48, h * (r.width / r.height));
+  const hh = w * (r.height / r.width);
+  return { left: (innerWidth - w) / 2, top: (innerHeight - hh) / 2, width: w, height: hh };
+}
+function flipOpen(btn) {
+  const sheet = btn.querySelector(".sheet");
+  const { card, r } = flipCard(sheet);
+  const t = targetRect(r);
+  Object.assign(card.style, { left: t.left + "px", top: t.top + "px", width: t.width + "px", height: t.height + "px" });
+  const dx = r.left + r.width / 2 - (t.left + t.width / 2), dy = r.top + r.height / 2 - (t.top + t.height / 2);
+  const sx = r.width / t.width, sy = sx;
+  btn.classList.add("lifted");
+  flipFrom = { btn, dx, dy, sx, sy };
+  const a = card.animate([
+    { transform: `perspective(1600px) translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotateY(0deg)`, borderRadius: "2px" },
+    { transform: `perspective(1600px) translate(${dx * 0.35}px, ${dy * 0.35}px) scale(${0.5 + sx * 0.5}, ${0.5 + sy * 0.5}) rotateY(-50deg)`, offset: 0.55 },
+    { transform: "perspective(1600px) translate(0, 0) scale(1, 1) rotateY(-90deg)", borderRadius: "14px" }
+  ], { duration: 420, easing: FLIP_EASE, fill: "forwards" });
+  a.onfinish = () => {
+    dialog.classList.add("flipping");
+    dialog.showModal();
+    card.remove();
+    dialog.animate([
+      { transform: "perspective(1600px) rotateY(90deg)" },
+      { transform: "perspective(1600px) rotateY(0deg)" }
+    ], { duration: 360, easing: "cubic-bezier(.16, 1, .3, 1)" }).onfinish = () => dialog.classList.remove("flipping");
+  };
+}
+function flipClose() {
+  const f = flipFrom; flipFrom = null;
+  dialog.classList.add("closing-flip");
+  const out = dialog.animate([
+    { transform: "perspective(1600px) rotateY(0deg)" },
+    { transform: "perspective(1600px) rotateY(90deg)" }
+  ], { duration: 260, easing: "cubic-bezier(.5, 0, .75, 0)", fill: "forwards" });
+  out.onfinish = () => {
+    const { card, r } = flipCard(f.btn.querySelector(".sheet"));
+    const t = targetRect(r);
+    Object.assign(card.style, { left: t.left + "px", top: t.top + "px", width: t.width + "px", height: t.height + "px" });
+    dialog.close(); out.cancel(); dialog.classList.remove("closing-flip");
+    const back = card.animate([
+      { transform: "perspective(1600px) translate(0, 0) scale(1, 1) rotateY(-90deg)", borderRadius: "14px" },
+      { transform: `perspective(1600px) translate(${f.dx * 0.35}px, ${f.dy * 0.35}px) scale(${0.5 + f.sx * 0.5}, ${0.5 + f.sy * 0.5}) rotateY(-40deg)`, offset: 0.45 },
+      { transform: `perspective(1600px) translate(${f.dx}px, ${f.dy}px) scale(${f.sx}, ${f.sy}) rotateY(0deg)`, borderRadius: "2px" }
+    ], { duration: 440, easing: FLIP_EASE, fill: "forwards" });
+    back.onfinish = () => { f.btn.classList.remove("lifted"); card.remove(); };
+  };
 }
 
 let currentPoster = null;
@@ -322,8 +384,9 @@ squint.addEventListener("change", () => {
 });
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 function closeCase() {
-  if (!dialog.open || dialog.classList.contains("closing")) return;
-  if (reduceMotion.matches) { dialog.close(); return; }
+  if (!dialog.open || dialog.classList.contains("closing") || dialog.classList.contains("closing-flip")) return;
+  if (reduceMotion.matches) { dialog.close(); if (flipFrom) { flipFrom.btn.classList.remove("lifted"); flipFrom = null; } return; }
+  if (flipFrom && document.body.contains(flipFrom.btn)) { flipClose(); return; }
   dialog.classList.add("closing");
   dialog.addEventListener("animationend", () => {
     dialog.classList.remove("closing");
