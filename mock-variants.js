@@ -1,7 +1,39 @@
 /* MOCKUP ONLY */
+function root_alt(alt) {
+  const root = document.documentElement; root.classList.add("alt", "alt" + alt);
+  const work = document.getElementById("work"), head = work.querySelector(".wall-head");
+  const NS = "http://www.w3.org/2000/svg";
+  let seed = 5; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  if (alt === "1") {
+    const d = document.createElement("div"); d.className = "alt-divider";
+    const W = 1132; let p = "M 0 10"; let y = 10;
+    for (let x = 14; x <= W; x += 14) { y = Math.min(16, Math.max(4, y + (rnd() - .5) * 2.4)); p += ` L ${x} ${y.toFixed(1)}`; }
+    d.innerHTML = `<span>Design</span><svg viewBox="0 0 ${W} 20" preserveAspectRatio="none"><path d="${p}" filter="url(#graphite)"/></svg>`;
+    work.before(d);
+  }
+  if (alt === "4") { const t = document.createElement("div"); t.className = "alt-tab"; t.innerHTML = "<span>Design</span>"; work.prepend(t); }
+  if (alt === "2") {
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "alt-string"); const path = document.createElementNS(NS, "path"); svg.append(path);
+    const wall = document.getElementById("wall"); wall.prepend(svg);
+    const draw = () => {
+      const wr = wall.getBoundingClientRect(); const sheets = [...wall.querySelectorAll(".wp .sheet, .wp img")].filter((e, i, a) => a.findIndex((x) => x.closest(".wp") === e.closest(".wp")) === i);
+      svg.setAttribute("viewBox", `0 0 ${wr.width} 120`); svg.style.width = wr.width + "px";
+      const pts = sheets.map((s) => { const r = s.getBoundingClientRect(); return [r.left - wr.left + r.width / 2, r.top - wr.top]; });
+      let d = `M -60 ${pts[0][1] - 40}`;
+      pts.forEach(([x, y], i) => { const px = i ? pts[i - 1][0] : -60, py = i ? pts[i - 1][1] : pts[0][1] - 40; d += ` Q ${(px + x) / 2} ${Math.max(py, y) + 26} ${x} ${y}`; });
+      const last = pts[pts.length - 1]; d += ` Q ${(last[0] + wr.width + 60) / 2} ${last[1] + 26} ${wr.width + 60} ${last[1] - 40}`;
+      path.setAttribute("d", d);
+      wall.querySelectorAll(".alt-clip").forEach((c) => c.remove());
+      pts.forEach(([x, y]) => { const c = document.createElement("span"); c.className = "alt-clip"; c.style.left = x - 7 + "px"; c.style.top = y - 16 + "px"; wall.append(c); });
+    };
+    addEventListener("load", draw); addEventListener("resize", draw); setTimeout(draw, 400); setTimeout(draw, 2600);
+  }
+}
 (() => {
   const q = new URLSearchParams(location.search);
-  const top = q.get("top") || "slip", bot = q.get("bot") || "overlap", grid = q.get("grid") || "on";
+  const alt = q.get("alt");
+  const top = alt ? "none" : (q.get("top") || "slip"), bot = alt ? "none" : (q.get("bot") || "overlap"), grid = alt ? "off" : (q.get("grid") || "on");
+  if (alt) { root_alt(alt); }
   const root = document.documentElement;
   root.classList.add("top-" + top, "bot-" + bot, "grid-" + grid);
   const sw = document.createElement("nav"); sw.className = "mock-switch";

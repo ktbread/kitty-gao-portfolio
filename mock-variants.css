@@ -47,3 +47,31 @@
   clip-path: polygon(0 6%, 2% 0, 100% 0, 99% 20%, 100% 45%, 98.5% 70%, 100% 100%, 0 100%, 1.2% 76%, 0 52%, 1.5% 28%); }
 .grid-on .story-stage { background: linear-gradient(#ECE6DA 1px, transparent 1px) 0 0 / 100% 22px, linear-gradient(90deg, #ECE6DA 1px, transparent 1px) 0 0 / 22px 100%, #FFFDF8; }
 .grid-on .story-frame img { mix-blend-mode: multiply; }
+
+/* ALTERNATIVES to the grid background (?alt=1..5): the grid sheet is switched off in all of them */
+.alt #work.work::before, .alt #work.work::after { display: none; }
+.alt #work.work { margin-top: 0; }
+.alt #letter-line { padding-bottom: 60px; }
+/* 1 pencil line divider */
+.alt-divider { position: relative; max-width: var(--wrap); margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 16px; color: #2E3440; }
+.alt-divider span { font: 300 italic 20px var(--serif); color: var(--stone); white-space: nowrap; }
+.alt-divider svg { flex: 1; height: 20px; }
+.alt-divider path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; opacity: .8; }
+.alt1 #work.work { padding-top: 70px; }
+/* 2 string with clips */
+.alt-string { position: absolute; left: 0; top: 0; height: 120px; overflow: visible; pointer-events: none; z-index: 3; }
+.alt-string path { fill: none; stroke: #8A7A62; stroke-width: 1.6; }
+.alt2 .wp .tape { display: none; }
+.alt-clip { position: absolute; z-index: 4; width: 14px; height: 30px; border-radius: 3px; background: linear-gradient(90deg, #C9A574, #E4C796 50%, #C9A574); box-shadow: 0 2px 3px rgba(22,32,46,.3); }
+/* 3 one poster board inside the margins */
+.alt3 .wall { background: radial-gradient(rgba(90,55,20,.28) 1px, transparent 1.6px) 0 0 / 7px 7px, radial-gradient(rgba(255,235,200,.35) 1px, transparent 1.8px) 3px 4px / 11px 11px, #CDA36F;
+  padding: 64px 44px 48px; border-radius: 6px; border: 10px solid #9C7246; box-shadow: 0 2px 2px rgba(22,32,46,.08), 0 40px 50px -34px rgba(22,32,46,.6); }
+@media (max-width: 820px) { .alt3 .wall { padding: 40px 16px 28px; border-width: 7px; } }
+/* 4 binder divider tab */
+.alt4 #work.work { position: relative; border-top: 1.5px solid #D9CDB6; margin-top: 40px; }
+.alt-tab { position: absolute; top: -44px; left: 24px; height: 44px; padding: 0 26px; display: flex; align-items: center; background: #E9D9B8; border: 1.5px solid #D9CDB6; border-bottom: 0; border-radius: 10px 10px 0 0; }
+.alt-tab span { font: 500 13px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #5A4A30; }
+.alt4 #work.work::before { display: block; content: ""; position: absolute; z-index: -1; top: 0; height: 160px; bottom: auto; left: 50%; width: 100vw; transform: translateX(-50%); clip-path: none; background: linear-gradient(#F3EBDB, transparent); }
+/* 5 a warmer band with soft fades */
+.alt5 #work.work::before { display: block; content: ""; position: absolute; z-index: -1; top: -120px; bottom: -120px; left: 50%; width: 100vw; transform: translateX(-50%); clip-path: none;
+  background: linear-gradient(rgba(240,230,210,0), #F2E9D8 160px, #F2E9D8 calc(100% - 160px), rgba(240,230,210,0)); }
