@@ -54,7 +54,7 @@
 .alt #letter-line { padding-bottom: 60px; }
 /* 1 pencil line divider */
 .alt-divider { position: relative; max-width: var(--wrap); margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 16px; color: #2E3440; }
-.alt-divider span { font: 300 italic 20px var(--serif); color: var(--stone); white-space: nowrap; }
+.alt-divider span { font: 400 34px/1 "Shadows Into Light", cursive; color: #2E3440; white-space: nowrap; transform: rotate(-4deg) translateY(-4px); display: inline-block; }
 .alt-divider svg { flex: 1; height: 20px; }
 .alt-divider path { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; opacity: .8; }
 .alt1 #work.work { padding-top: 70px; }
@@ -62,6 +62,8 @@
 .alt-string { position: absolute; left: 0; top: 0; height: 120px; overflow: visible; pointer-events: none; z-index: 3; }
 .alt-string path { fill: none; stroke: #8A7A62; stroke-width: 1.6; }
 .alt2 .wp .tape { display: none; }
+.alt2 .wp:nth-child(n) { margin-top: 0; }
+.alt2 .wall { margin-top: 110px; }
 .alt-clip { position: absolute; z-index: 4; width: 14px; height: 30px; border-radius: 3px; background: linear-gradient(90deg, #C9A574, #E4C796 50%, #C9A574); box-shadow: 0 2px 3px rgba(22,32,46,.3); }
 /* 3 one poster board inside the margins */
 .alt3 .wall { background: radial-gradient(rgba(90,55,20,.28) 1px, transparent 1.6px) 0 0 / 7px 7px, radial-gradient(rgba(255,235,200,.35) 1px, transparent 1.8px) 3px 4px / 11px 11px, #CDA36F;

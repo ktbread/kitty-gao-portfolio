@@ -5,6 +5,7 @@ function root_alt(alt) {
   const NS = "http://www.w3.org/2000/svg";
   let seed = 5; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   if (alt === "1") {
+    const lk = document.createElement("link"); lk.rel = "stylesheet"; lk.href = "https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap"; document.head.append(lk);
     const d = document.createElement("div"); d.className = "alt-divider";
     const W = 1132; let p = "M 0 10"; let y = 10;
     for (let x = 14; x <= W; x += 14) { y = Math.min(16, Math.max(4, y + (rnd() - .5) * 2.4)); p += ` L ${x} ${y.toFixed(1)}`; }
@@ -16,12 +17,16 @@ function root_alt(alt) {
     const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "alt-string"); const path = document.createElementNS(NS, "path"); svg.append(path);
     const wall = document.getElementById("wall"); wall.prepend(svg);
     const draw = () => {
+      wall.querySelectorAll(".wp").forEach((wp) => wp.style.translate = "");
       const wr = wall.getBoundingClientRect(); const sheets = [...wall.querySelectorAll(".wp .sheet, .wp img")].filter((e, i, a) => a.findIndex((x) => x.closest(".wp") === e.closest(".wp")) === i);
       svg.setAttribute("viewBox", `0 0 ${wr.width} 120`); svg.style.width = wr.width + "px";
       const pts = sheets.map((s) => { const r = s.getBoundingClientRect(); return [r.left - wr.left + r.width / 2, r.top - wr.top]; });
-      let d = `M -60 ${pts[0][1] - 40}`;
-      pts.forEach(([x, y], i) => { const px = i ? pts[i - 1][0] : -60, py = i ? pts[i - 1][1] : pts[0][1] - 40; d += ` Q ${(px + x) / 2} ${Math.max(py, y) + 26} ${x} ${y}`; });
-      const last = pts[pts.length - 1]; d += ` Q ${(last[0] + wr.width + 60) / 2} ${last[1] + 26} ${wr.width + 60} ${last[1] - 40}`;
+      /* straight from each side, dipping to one low point in the middle */
+      const W = wr.width, top = Math.min(...pts.map((p) => p[1])) - 34, drop = 70, mid = W / 2, R = 60;
+      const yAt = (x) => top + drop * (1 - Math.abs(x - mid) / (mid + 60));
+      let d = `M -60 ${yAt(-60)} L ${mid - R} ${yAt(mid - R)} Q ${mid} ${top + drop + 4} ${mid + R} ${yAt(mid + R)} L ${W + 60} ${yAt(W + 60)}`;
+      wall.querySelectorAll(".wp").forEach((wp, i) => { const x = pts[i][0]; wp.style.translate = `0 ${yAt(x) + 14 - pts[i][1]}px`; });
+      pts.forEach((pt) => { pt[1] = yAt(pt[0]) + 14; });
       path.setAttribute("d", d);
       wall.querySelectorAll(".alt-clip").forEach((c) => c.remove());
       pts.forEach(([x, y]) => { const c = document.createElement("span"); c.className = "alt-clip"; c.style.left = x - 7 + "px"; c.style.top = y - 16 + "px"; wall.append(c); });
