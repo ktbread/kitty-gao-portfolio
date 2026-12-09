@@ -21,10 +21,12 @@ function root_alt(alt) {
       const wr = wall.getBoundingClientRect(); const sheets = [...wall.querySelectorAll(".wp .sheet, .wp img")].filter((e, i, a) => a.findIndex((x) => x.closest(".wp") === e.closest(".wp")) === i);
       svg.setAttribute("viewBox", `0 0 ${wr.width} 120`); svg.style.width = wr.width + "px";
       const pts = sheets.map((s) => { const r = s.getBoundingClientRect(); return [r.left - wr.left + r.width / 2, r.top - wr.top]; });
-      /* straight from each side, dipping to one low point in the middle */
-      const W = wr.width, top = Math.min(...pts.map((p) => p[1])) - 34, drop = 70, mid = W / 2, R = 60;
-      const yAt = (x) => top + drop * (1 - Math.abs(x - mid) / (mid + 60));
-      let d = `M -60 ${yAt(-60)} L ${mid - R} ${yAt(mid - R)} Q ${mid} ${top + drop + 4} ${mid + R} ${yAt(mid + R)} L ${W + 60} ${yAt(W + 60)}`;
+      /* straight and level at both sides, then one big U in the middle */
+      const W = wr.width, top = Math.min(...pts.map((p) => p[1])) - 40, drop = 90, mid = W / 2, half = W * 0.37;
+      const yAt = (x) => { const t = Math.abs(x - mid) / half; return t >= 1 ? top : top + drop * Math.pow(Math.cos(t * Math.PI / 2), 1.4); };
+      let d = `M -60 ${top}`;
+      for (let x = mid - half; x <= mid + half + 0.1; x += 6) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
+      d += ` L ${W + 60} ${top}`;
       wall.querySelectorAll(".wp").forEach((wp, i) => { const x = pts[i][0]; wp.style.translate = `0 ${yAt(x) + 14 - pts[i][1]}px`; });
       pts.forEach((pt) => { pt[1] = yAt(pt[0]) + 14; });
       path.setAttribute("d", d);
