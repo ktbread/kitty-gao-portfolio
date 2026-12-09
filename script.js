@@ -534,10 +534,25 @@ const scrollFill = document.getElementById("scroll-fill");
 const scrollCat = document.getElementById("scroll-cat");
 let lastScrollY = window.scrollY;
 let walkTimer;
+/* The progress line is a hand-drawn pencil stroke: a slightly wobbly path that draws itself as you read */
+const pencilSvg = document.getElementById("pencil"), pencilGuide = document.getElementById("pencil-guide");
+let pencilLen = 0;
+function drawPencilPath() {
+  const W = document.documentElement.clientWidth, H = 8;
+  pencilSvg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  let d = `M 0 ${H / 2}`, y = H / 2;
+  for (let x = 18; x <= W + 18; x += 18) { y = Math.min(H - 2, Math.max(2, y + (rnd() - 0.5) * 1.1)); d += ` L ${x} ${y.toFixed(2)}`; }
+  scrollFill.setAttribute("d", d); pencilGuide.setAttribute("d", d);
+  pencilLen = scrollFill.getTotalLength();
+  scrollFill.style.strokeDasharray = pencilLen;
+}
+drawPencilPath();
+window.addEventListener("resize", drawPencilPath);
 function updateScrollCat() {
   const max = document.documentElement.scrollHeight - window.innerHeight;
   const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-  scrollFill.style.transform = `scaleX(${p})`;
+  scrollFill.style.strokeDashoffset = pencilLen * (1 - p);
   scrollCat.style.left = `calc(${p * 100}% - ${p * scrollCat.offsetWidth}px)`;
   scrollCat.classList.toggle("back", window.scrollY < lastScrollY); lastScrollY = window.scrollY;
   scrollCat.classList.add("walking");
@@ -1011,4 +1026,85 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
   };
   d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-close]")) shut(); });
   d.addEventListener("cancel", (e) => { e.preventDefault(); shut(); });
+})();
+
+/* Phones: folder notes as a swipeable deck of cards */
+(() => {
+  const front = document.querySelector(".f-front");
+  if (!front) return;
+  const mq = matchMedia("(max-width: 820px)");
+  const cards = [...front.querySelectorAll(".fitem")];
+  const n = cards.length;
+  const FAN = [[0, 0, 0], [8, 10, 3.5], [-8, 18, -3], [2, 26, 1.5]];
+  let top = 0, nav, dots, ro, on = false;
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function place(spread = 0) {
+    cards.forEach((c, i) => {
+      const depth = (i - top + n) % n;
+      c.dataset.depth = depth;
+      if (c.classList.contains("dragging")) return;
+      const [x, y, r] = FAN[Math.min(depth, 3)];
+      const k = depth ? 1 + spread : 1;
+      c.style.setProperty("--dx", x * k + "px"); c.style.setProperty("--dy", y + "px"); c.style.setProperty("--rot", r * k + "deg");
+      c.setAttribute("aria-hidden", depth ? "true" : "false");
+      c.inert = depth !== 0;
+    });
+    dots && [...dots.children].forEach((d, i) => d.classList.toggle("on", i === top));
+    fit();
+  }
+  function fit() { front.style.setProperty("--deck-h", cards[top].offsetHeight + 34 + 28 + 30 + "px"); }
+  function go(dir) {
+    const c = cards[top];
+    if (reduce()) { top = (top + dir + n) % n; place(); return; }
+    c.classList.add("dragging");
+    c.style.transition = "transform .32s cubic-bezier(.4,0,1,1), opacity .32s";
+    c.style.setProperty("--dx", (dir > 0 ? -1 : 1) * 130 + "%"); c.style.setProperty("--rot", (dir > 0 ? -14 : 14) + "deg");
+    c.style.opacity = "0";
+    setTimeout(() => {
+      c.classList.remove("dragging"); c.style.transition = "none"; c.style.opacity = "";
+      top = (top + dir + n) % n; place();
+      requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transition = ""; }));
+    }, 300);
+  }
+  let sx = 0, sy = 0, dx = 0, dragging = false, axis = null, card = null;
+  function down(e) {
+    card = e.currentTarget; if (card.dataset.depth !== "0" || e.target.closest("button, a")) return;
+    sx = e.clientX; sy = e.clientY; dx = 0; axis = null; dragging = true;
+  }
+  function move(e) {
+    if (!dragging) return;
+    const mx = e.clientX - sx, my = e.clientY - sy;
+    if (!axis) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; axis = Math.abs(mx) > Math.abs(my) ? "x" : "y"; if (axis === "x") { card.setPointerCapture(e.pointerId); card.classList.add("dragging"); } }
+    if (axis !== "x") return;
+    dx = mx;
+    card.style.setProperty("--dx", dx + "px"); card.style.setProperty("--rot", dx * 0.06 + "deg");
+    place(Math.min(1.4, Math.abs(dx) / 120));          // the cards behind fan out as you drag
+  }
+  function up() {
+    if (!dragging) return; dragging = false;
+    if (axis !== "x") return;
+    card.classList.remove("dragging");
+    if (Math.abs(dx) > 70) go(dx < 0 ? 1 : -1); else place();
+  }
+  function enable() {
+    if (on) return; on = true;
+    front.classList.add("deck");
+    cards.forEach((c) => { c.addEventListener("pointerdown", down); c.addEventListener("pointermove", move); c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up); });
+    nav = document.createElement("div"); nav.className = "deck-nav";
+    nav.innerHTML = `<button type="button" aria-label="Previous note">←</button><span class="dots" aria-hidden="true">${cards.map(() => "<i></i>").join("")}</span><button type="button" aria-label="Next note">→</button>`;
+    dots = nav.querySelector(".dots");
+    nav.firstChild.onclick = () => go(-1); nav.lastChild.onclick = () => go(1);
+    front.after(nav);
+    ro = new ResizeObserver(fit); cards.forEach((c) => ro.observe(c));
+    place();
+  }
+  function disable() {
+    if (!on) return; on = false;
+    front.classList.remove("deck"); nav.remove(); ro.disconnect();
+    cards.forEach((c) => { c.removeEventListener("pointerdown", down); c.removeEventListener("pointermove", move); c.removeEventListener("pointerup", up); c.removeEventListener("pointercancel", up);
+      ["--dx", "--dy", "--rot"].forEach((p) => c.style.removeProperty(p)); c.removeAttribute("data-depth"); c.removeAttribute("aria-hidden"); c.inert = false; });
+    front.style.removeProperty("--deck-h");
+  }
+  const sync = () => (mq.matches ? enable() : disable());
+  mq.addEventListener("change", sync); sync();
 })();
