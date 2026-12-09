@@ -34,3 +34,16 @@
 /* BOTTOM 2. Keep the layout, only drop the grid behind the folder so grid paper appears once */
 .bot-nogrid .f-grid { display: none; }
 @media (min-width: 821px) { .bot-overlap .experience { overflow-x: clip; overflow-y: visible; } }
+
+/* GRID BITS (?grid=on): small pieces of grid paper before and after the posters, so the big sheet isn't the first one */
+.grid-scrap { position: absolute; z-index: 0; pointer-events: none; background: linear-gradient(#E4DDCF 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, #E4DDCF 1px, transparent 1px) 0 0 / 18px 100%, #FFFDF8;
+  box-shadow: 0 1px 1px rgba(22,32,46,.06), 0 18px 26px -20px rgba(22,32,46,.45);
+  clip-path: polygon(0 4%, 9% 0, 22% 3%, 37% 0, 52% 4%, 66% 1%, 81% 3%, 100% 0, 98% 18%, 100% 36%, 97% 55%, 100% 74%, 98% 100%, 82% 97%, 64% 100%, 47% 96%, 30% 100%, 14% 97%, 0 100%, 2% 78%, 0 58%, 3% 38%, 0 20%); }
+.grid-on .about-top { position: relative; }
+.grid-on .about-top .about-photo { position: relative; z-index: 1; }
+.grid-on .wq-labels { width: fit-content; margin-left: auto; margin-right: auto; padding: 14px 30px 12px; transform: rotate(-1deg);
+  background: linear-gradient(#E4DDCF 1px, transparent 1px) 0 0 / 100% 18px, linear-gradient(90deg, #E4DDCF 1px, transparent 1px) 0 0 / 18px 100%, #FFFDF8;
+  box-shadow: 0 1px 1px rgba(22,32,46,.06), 0 14px 20px -16px rgba(22,32,46,.4);
+  clip-path: polygon(0 6%, 2% 0, 100% 0, 99% 20%, 100% 45%, 98.5% 70%, 100% 100%, 0 100%, 1.2% 76%, 0 52%, 1.5% 28%); }
+.grid-on .story-stage { background: linear-gradient(#ECE6DA 1px, transparent 1px) 0 0 / 100% 22px, linear-gradient(90deg, #ECE6DA 1px, transparent 1px) 0 0 / 22px 100%, #FFFDF8; }
+.grid-on .story-frame img { mix-blend-mode: multiply; }
