@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261206b">
+  <link rel="stylesheet" href="styles.css?v=20261209b">
   <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
   <script defer src="/_vercel/insights/script.js"></script>
 <link rel="stylesheet" href="mock-variants.css">
@@ -28,6 +28,11 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+    <filter id="graphite" x="0" y="-50%" width="100%" height="200%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="grain"/>
+      <feColorMatrix in="grain" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.4 1.25" result="holes"/>
+      <feComposite in="SourceGraphic" in2="holes" operator="in"/>
+    </filter>
     <filter id="wob" x="-20%" y="-20%" width="140%" height="140%">
       <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/>
       <feDisplacementMap in="SourceGraphic" scale="2.4"/>
@@ -380,7 +385,7 @@
 
   <!-- Scroll progress: the cat walks as you read -->
   <div class="scroll-cat" aria-hidden="true">
-    <div class="scroll-track"><div class="scroll-fill" id="scroll-fill"></div></div>
+    <div class="scroll-track"><svg class="pencil" id="pencil" preserveAspectRatio="none"><path class="pencil-guide" id="pencil-guide"/><path class="pencil-line" id="scroll-fill" filter="url(#graphite)"/></svg></div>
     <div class="scroll-cat-icon" id="scroll-cat"><svg viewBox="0 0 300 170" aria-hidden="true"><g filter="url(#wob)" fill="#16202E" stroke="#16202E" stroke-linecap="round">
   <path d="M66 82 Q34 74 36 40 Q38 26 48 26" fill="none" stroke-width="11"/>
   <g class="leg b"><path d="M84 104 L84 148" fill="none" stroke-width="13"/></g>
@@ -394,7 +399,6 @@
   </div>
 
 
-  <script src="script.js?v=20261206b"></script>
-<script src="mock-variants.js"></script>
+  <script src="script.js?v=20261209b"></script>
 </body>
 </html>
