@@ -1171,3 +1171,120 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
   const sync = () => (mq.matches ? enable() : disable());
   mq.addEventListener("change", sync); sync();
 })();
+
+/* Posters on a string. Laptops: level at both sides, one big U in the middle, each poster on a wooden clip.
+   Phones and tablets: the posters stack under the dip in the string; swipe sideways (or use the arrows) to flip through them. */
+(() => {
+  const wall = document.getElementById("wall");
+  if (!wall) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const mq = matchMedia("(max-width: 980px)");
+  const cards = [...wall.querySelectorAll(".wp")];
+  const peek = wall.querySelector(".peek");
+  const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "poster-string"); svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(NS, "path"); svg.append(path); wall.prepend(svg);
+  const clips = [];
+  const clip = (x, y) => { const c = document.createElement("span"); c.className = "poster-clip"; c.style.left = x - 7 + "px"; c.style.top = y - 16 + "px"; wall.append(c); clips.push(c); };
+  const clearClips = () => { clips.splice(0).forEach((c) => c.remove()); };
+  const sizeSvg = (W, H) => { svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px"; };
+
+  /* ---- laptop: one string across all four ---- */
+  function drawString() {
+    clearClips();
+    const W = wall.clientWidth;
+    cards.forEach((c) => c.style.translate = "");
+    const pts = cards.map((c) => { const s = c.querySelector(".sheet"); return [c.offsetLeft + s.offsetLeft + s.offsetWidth / 2, c.offsetTop + s.offsetTop]; });
+    const top = Math.min(...pts.map((p) => p[1])) - 40, drop = 90, mid = W / 2, half = W * 0.37;
+    const yAt = (x) => { const t = Math.abs(x - mid) / half; return t >= 1 ? top : top + drop * Math.pow(Math.cos(t * Math.PI / 2), 1.4); };
+    let d = `M -60 ${top}`;
+    for (let x = mid - half; x <= mid + half + 0.1; x += 6) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
+    d += ` L ${W + 60} ${top}`;
+    path.setAttribute("d", d); sizeSvg(W, top + drop + 40);
+    cards.forEach((c, i) => { const [x, y] = pts[i]; c.style.translate = `0 ${yAt(x) + 14 - y}px`; clip(x, yAt(x) + 14); });
+    if (peek) { peek.style.top = top - peek.offsetHeight + 6 + "px"; peek.style.right = "4%"; }
+  }
+
+  /* ---- phones: a stack under the dip ---- */
+  let at = 0, nav, dots;
+  const FAN = [[0, 0, 0], [16, 6, 4], [-16, 10, -4], [6, 14, 2]];
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function drawDeckString() {
+    clearClips();
+    const W = wall.clientWidth, top = 26, drop = 46, mid = W / 2, half = W * 0.42;
+    const yAt = (x) => { const t = Math.abs(x - mid) / half; return t >= 1 ? top : top + drop * Math.pow(Math.cos(t * Math.PI / 2), 1.4); };
+    let d = `M -40 ${top}`;
+    for (let x = mid - half; x <= mid + half + 0.1; x += 5) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
+    d += ` L ${W + 40} ${top}`;
+    path.setAttribute("d", d); sizeSvg(W, top + drop + 20);
+    wall.style.setProperty("--hang-top", top + drop + 14 + "px");
+    clip(mid, top + drop + 14);
+    if (peek) { peek.style.top = top - peek.offsetHeight + 4 + "px"; peek.style.right = "6%"; }
+  }
+  function place(spread = 0) {
+    cards.forEach((c, i) => {
+      const depth = (i - at + cards.length) % cards.length;
+      c.dataset.depth = depth;
+      if (c.classList.contains("dragging")) return;
+      const [x, y, r] = FAN[Math.min(depth, 3)];
+      const k = depth ? 1 + spread : 1;
+      c.style.setProperty("--dx", x * k + "px"); c.style.setProperty("--dy", y + "px"); c.style.setProperty("--rot", r * k + "deg");
+      c.tabIndex = depth ? -1 : 0; c.setAttribute("aria-hidden", depth ? "true" : "false");
+    });
+    dots && [...dots.children].forEach((d, i) => d.classList.toggle("on", i === at));
+    fit();
+  }
+  function fit() { const h = parseFloat(getComputedStyle(wall).getPropertyValue("--hang-top")) || 90; wall.style.setProperty("--deck-h", cards[at].offsetHeight + h + 30 + "px"); }
+  function go(dir) {
+    const c = cards[at];
+    if (reduce()) { at = (at + dir + cards.length) % cards.length; place(); return; }
+    c.classList.add("dragging");
+    c.style.transition = "translate .3s cubic-bezier(.4,0,1,1), rotate .3s, opacity .3s";
+    c.style.setProperty("--dx", (dir > 0 ? -1 : 1) * 140 + "%"); c.style.setProperty("--rot", (dir > 0 ? -16 : 16) + "deg"); c.style.opacity = "0";
+    setTimeout(() => {
+      c.classList.remove("dragging"); c.style.transition = "none"; c.style.opacity = "";
+      at = (at + dir + cards.length) % cards.length; place();
+      requestAnimationFrame(() => requestAnimationFrame(() => { c.style.transition = ""; }));
+    }, 280);
+  }
+  let sx = 0, sy = 0, dx = 0, axis = null, down = null, moved = false;
+  cards.forEach((c) => c.querySelectorAll("img").forEach((im) => { im.draggable = false; }));
+  const onDown = (e) => { const c = e.currentTarget; if (c.dataset.depth !== "0") return; down = c; sx = e.clientX; sy = e.clientY; dx = 0; axis = null; moved = false; };
+  const onMove = (e) => {
+    if (!down) return;
+    const mx = e.clientX - sx, my = e.clientY - sy;
+    if (!axis) { if (Math.abs(mx) < 8 && Math.abs(my) < 8) return; axis = Math.abs(mx) > Math.abs(my) ? "x" : "y"; if (axis === "x") { down.setPointerCapture(e.pointerId); down.classList.add("dragging"); moved = true; } }
+    if (axis !== "x") return;
+    dx = mx; down.style.setProperty("--dx", dx + "px"); down.style.setProperty("--rot", dx * 0.05 + "deg");
+    place(Math.min(1.4, Math.abs(dx) / 120));
+  };
+  const onUp = () => { if (!down) return; const c = down; down = null; if (axis !== "x") return; c.classList.remove("dragging"); if (Math.abs(dx) > 60) go(dx < 0 ? 1 : -1); else place(); };
+  const eatClick = (e) => { if (moved) { e.preventDefault(); e.stopImmediatePropagation(); moved = false; } };
+
+  let mode = null;
+  function setMode() {
+    const m = mq.matches ? "deck" : "string";
+    if (m !== mode) {
+      mode = m;
+      if (m === "deck") {
+        wall.classList.remove("strung"); wall.classList.add("hang-deck");
+        cards.forEach((c) => { c.style.translate = ""; c.addEventListener("pointerdown", onDown); c.addEventListener("pointermove", onMove); c.addEventListener("pointerup", onUp); c.addEventListener("pointercancel", onUp); c.addEventListener("click", eatClick, true); });
+        nav = el("div", { class: "poster-nav" });
+        nav.innerHTML = `<button type="button" aria-label="Previous poster">←</button><span class="dots" aria-hidden="true">${cards.map(() => "<i></i>").join("")}</span><button type="button" aria-label="Next poster">→</button>`;
+        dots = nav.querySelector(".dots"); nav.firstChild.onclick = () => go(-1); nav.lastChild.onclick = () => go(1);
+        wall.after(nav);
+      } else {
+        wall.classList.remove("hang-deck"); wall.classList.add("strung");
+        cards.forEach((c) => { c.removeEventListener("pointerdown", onDown); c.removeEventListener("pointermove", onMove); c.removeEventListener("pointerup", onUp); c.removeEventListener("pointercancel", onUp); c.removeEventListener("click", eatClick, true);
+          ["--dx", "--dy", "--rot"].forEach((p) => c.style.removeProperty(p)); c.removeAttribute("data-depth"); c.removeAttribute("aria-hidden"); c.tabIndex = 0; });
+        wall.style.removeProperty("--deck-h");
+        nav && nav.remove(); nav = dots = null;
+      }
+    }
+    if (mode === "deck") { drawDeckString(); place(); } else drawString();
+  }
+  setMode();
+  mq.addEventListener("change", setMode);
+  addEventListener("resize", () => requestAnimationFrame(setMode));
+  addEventListener("load", setMode);
+  cards.forEach((c) => c.querySelector("img").addEventListener("load", setMode, { once: true }));
+})();
