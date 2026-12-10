@@ -1180,7 +1180,7 @@ main h2 { font-weight: 300; }
   box-shadow: 0 2px 3px rgba(22,32,46,.1), 0 40px 70px -30px rgba(22,32,46,.6); transform-origin: 50% 50%; }
 .flip-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .wp.lifted { visibility: hidden; }
-.case.flipping, .case.closing-flip { animation: none; }
+.case.flipping, .case.closing-flip, .case.flip-done { animation: none; }
 .case.closing-flip::backdrop { animation: fade-out .26s ease forwards; }
 .case.prep { visibility: hidden; }
 .case.prep::backdrop { opacity: 0; animation: none; }
@@ -1189,11 +1189,9 @@ main h2 { font-weight: 300; }
 .case.flipping, .case.closing-flip { will-change: transform; backface-visibility: hidden; }
 .case.flipping *, .case.closing-flip * { animation-play-state: paused !important; }
 
-/* The cat that curls up on the last poster you opened */
-.loafer { position: absolute; z-index: 6; width: 92px; height: 118px; pointer-events: none; opacity: 0; transition: opacity .4s ease; overflow: visible; }
-.wall:not(.in) .loafer { opacity: 0 !important; }
-.loafer.on { opacity: 1; }
-.loafer.hide { opacity: 0; }
+/* The cat curled up on top of the right-hand poster. It sits inside that poster, so it moves and dims with it */
+.loafer { position: absolute; z-index: 2; right: 6%; width: 92px; height: 118px; pointer-events: none; overflow: visible; display: none; filter: drop-shadow(0 3px 2px rgba(22,32,46,.18)); }
+.loafer.on { display: block; }
 .wall .peek.away { display: none; }
 @media (max-width: 980px) { .loafer { width: 70px; height: 90px; } }
 .wall.flipping-now * { animation-play-state: paused; }
