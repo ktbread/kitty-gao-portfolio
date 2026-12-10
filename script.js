@@ -1218,9 +1218,25 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
     let d = `M -60 ${yAt(-60).toFixed(1)}`;
     for (let x = -50; x <= W + 60; x += 10) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
     path.setAttribute("d", d); sizeSvg(W, top + drop + 40);
-    cards.forEach((c, i) => { const [x, y] = pts[i]; c.style.translate = `0 ${yAt(x) + 14 - y}px`; clip(x, yAt(x) + 14); });
+    cards.forEach((c, i) => { const [x, y] = pts[i]; c.style.translate = `0 ${yAt(x) + 14 - y}px`; clip(x, yAt(x) + 14); c._clip = clips[clips.length - 1]; });
     if (peek) { const pr = peek.getBoundingClientRect(); const px = W - pr.width * 0.5 - W * 0.01; peek.style.top = yAt(px) - pr.height + 4 + "px"; peek.style.right = "1%"; }
   }
+
+  /* Hovering a poster: it swings from its clip like paper on a real line, and the clip rocks with it.
+     The poster never lifts off the string, so the clip and poster always stay together. */
+  const SWING = [0, 1, -0.68, 0.42, -0.22, 0.08, 0];
+  cards.forEach((c) => {
+    c.addEventListener("pointerenter", (e) => {
+      if (mode !== "string" || e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const r = c.getBoundingClientRect();
+      const dir = e.clientX < r.left + r.width / 2 ? 1 : -1;        // pushed from the left, it swings right
+      const amp = 3.2 * dir;
+      const frames = SWING.map((k) => ({ rotate: `${(k * amp).toFixed(2)}deg` }));
+      const opts = { duration: 1400, easing: "cubic-bezier(.3, .6, .4, 1)" };
+      c.animate(frames, opts);
+      c._clip && c._clip.animate(frames.map((f) => ({ rotate: `${(parseFloat(f.rotate) * 1.4).toFixed(2)}deg` })), opts);
+    });
+  });
 
   /* ---- phones: a stack under the dip ---- */
   let at = 0, nav, dots;

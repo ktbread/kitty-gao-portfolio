@@ -1196,3 +1196,10 @@ main h2 { font-weight: 300; }
 .wall .peek.away { display: none; }
 @media (max-width: 980px) { .loafer { width: 70px; height: 90px; } }
 .wall.flipping-now * { animation-play-state: paused; }
+
+/* On the string, hovering doesn't lift a poster away from its clip; it swings from the clip instead (see script.js) */
+@media (hover: hover) {
+  .wall.strung.in .wp:hover { transform: rotate(var(--r)); }
+}
+.wall.strung .wp { transform-origin: 50% 0; }
+.poster-clip { transform-origin: 50% 16px; }
