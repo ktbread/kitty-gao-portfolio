@@ -1194,14 +1194,14 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
     const W = wall.clientWidth;
     cards.forEach((c) => c.style.translate = "");
     const pts = cards.map((c) => { const s = c.querySelector(".sheet"); return [c.offsetLeft + s.offsetLeft + s.offsetWidth / 2, c.offsetTop + s.offsetTop]; });
-    const top = Math.min(...pts.map((p) => p[1])) - 40, drop = 90, mid = W / 2, half = W * 0.37;
-    const yAt = (x) => { const t = Math.abs(x - mid) / half; return t >= 1 ? top : top + drop * Math.pow(Math.cos(t * Math.PI / 2), 1.4); };
-    let d = `M -60 ${top}`;
-    for (let x = mid - half; x <= mid + half + 0.1; x += 6) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
-    d += ` L ${W + 60} ${top}`;
+    /* one smooth sag from edge to edge, like a real string: highest at the ends, lowest in the middle */
+    const top = Math.min(...pts.map((p) => p[1])) - 46, drop = 46, mid = W / 2, half = W / 2 + 60;
+    const yAt = (x) => top + drop * (1 - Math.pow((x - mid) / half, 2));
+    let d = `M -60 ${yAt(-60).toFixed(1)}`;
+    for (let x = -50; x <= W + 60; x += 10) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
     path.setAttribute("d", d); sizeSvg(W, top + drop + 40);
     cards.forEach((c, i) => { const [x, y] = pts[i]; c.style.translate = `0 ${yAt(x) + 14 - y}px`; clip(x, yAt(x) + 14); });
-    if (peek) { peek.style.top = top - peek.offsetHeight + 6 + "px"; peek.style.right = "4%"; }
+    if (peek) { const pr = peek.getBoundingClientRect(); const px = W - pr.width * 0.5 - W * 0.01; peek.style.top = yAt(px) - pr.height + 4 + "px"; peek.style.right = "1%"; }
   }
 
   /* ---- phones: a stack under the dip ---- */
@@ -1210,15 +1210,14 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
   const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   function drawDeckString() {
     clearClips();
-    const W = wall.clientWidth, top = 26, drop = 46, mid = W / 2, half = W * 0.42;
-    const yAt = (x) => { const t = Math.abs(x - mid) / half; return t >= 1 ? top : top + drop * Math.pow(Math.cos(t * Math.PI / 2), 1.4); };
-    let d = `M -40 ${top}`;
-    for (let x = mid - half; x <= mid + half + 0.1; x += 5) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
-    d += ` L ${W + 40} ${top}`;
+    const W = wall.clientWidth, top = 26, drop = 34, mid = W / 2, half = W / 2 + 40;
+    const yAt = (x) => top + drop * (1 - Math.pow((x - mid) / half, 2));
+    let d = `M -40 ${yAt(-40).toFixed(1)}`;
+    for (let x = -30; x <= W + 40; x += 8) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
     path.setAttribute("d", d); sizeSvg(W, top + drop + 20);
     wall.style.setProperty("--hang-top", top + drop + 14 + "px");
     clip(mid, top + drop + 14);
-    if (peek) { peek.style.top = top - peek.offsetHeight + 4 + "px"; peek.style.right = "6%"; }
+    if (peek) { const pr = peek.getBoundingClientRect(); const px = W * 0.92 - pr.width / 2; peek.style.top = yAt(px) - pr.height + 4 + "px"; peek.style.right = "8%"; }
   }
   function place(spread = 0) {
     cards.forEach((c, i) => {

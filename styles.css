@@ -1128,7 +1128,7 @@ main h2 { font-weight: 300; }
 /* Posters hang from a string: level at the sides, one big U in the middle. On phones they stack on the string and you swipe through them */
 #letter-line { padding-bottom: 60px; }
 .poster-string { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 3; }
-.poster-string path { fill: none; stroke: #8A7A62; stroke-width: 1.6; stroke-linecap: round; }
+.poster-string path { fill: none; stroke: #9C968C; stroke-width: 1.6; stroke-linecap: round; }
 .poster-clip { position: absolute; z-index: 5; width: 14px; height: 30px; border-radius: 3px; pointer-events: none; background: linear-gradient(90deg, #C9A574, #E4C796 50%, #C9A574); box-shadow: 0 2px 3px rgba(22,32,46,.3); }
 .wall.strung { margin-top: 110px; }
 .wall.strung .wp { margin-top: 0; }
