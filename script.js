@@ -216,6 +216,7 @@ placeNote();
 phoneMQ.addEventListener("change", placeNote);
 
 function openCase(i, fromPoster) {
+  if (fromPoster) lastOpenedPoster = fromPoster;
   const p = POSTERS[i];
   trackEvent("Poster opened", { poster: p.title });
   const [kOrg, kType, kYear] = p.kicker.split(" · ");
@@ -252,6 +253,7 @@ function openCase(i, fromPoster) {
   else dialog.showModal();
 }
 
+let lastOpenedPoster = null;
 /* Clicking a poster: the poster lifts off the wall, grows towards the middle of the screen
    and turns over like a card. Its back is the case study. Closing turns it back and returns it to the wall. */
 const FLIP_EASE = "cubic-bezier(.2, .7, .2, 1)";
@@ -1233,6 +1235,7 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
     });
     dots && [...dots.children].forEach((d, i) => d.classList.toggle("on", i === at));
     fit();
+    if (!spread && typeof perch === "function" && loafer) setTimeout(() => perch(true), 460);
   }
   function fit() { const h = parseFloat(getComputedStyle(wall).getPropertyValue("--hang-top")) || 90; wall.style.setProperty("--deck-h", cards[at].offsetHeight + h + 30 + "px"); }
   function go(dir) {
@@ -1282,7 +1285,60 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
       }
     }
     if (mode === "deck") { drawDeckString(); place(); } else drawString();
+    perch(false);
   }
+  /* The cat: sits on the string until you open a poster, then curls up on top of the last poster you opened */
+  const loafer = document.createElementNS(NS, "svg");
+  loafer.setAttribute("class", "loafer"); loafer.setAttribute("viewBox", "0 0 140 180"); loafer.setAttribute("aria-hidden", "true");
+  loafer.innerHTML = '<use href="#cat-loaf"/>';
+  wall.append(loafer);
+  let perchedOn = null;
+  function perchSpot(btn) {
+    const s = btn.querySelector(".sheet"), sr = s.getBoundingClientRect(), wr = wall.getBoundingClientRect();
+    const w = loafer.getBoundingClientRect().width || 90;
+    const x = sr.right - wr.left - w * 0.62, y = sr.top - wr.top;          // seat on the top edge, near the right corner
+    return { x, y };
+  }
+  function placeLoafer(btn) {
+    const { x, y } = perchSpot(btn), r = loafer.getBoundingClientRect();
+    const h = r.height || 116, w = r.width || 90;
+    loafer.style.left = x - w / 2 + "px"; loafer.style.top = y - h * (110 / 180) + "px";
+  }
+  function perch(animate) {
+    const target = lastOpenedPoster && (mode !== "deck" || lastOpenedPoster.dataset.depth === "0") ? lastOpenedPoster : null;
+    if (!target) {
+      if (perchedOn) { loafer.classList.remove("on"); peek && peek.classList.remove("away"); perchedOn = null; }
+      return;
+    }
+    if (target.classList.contains("lifted")) return;
+    if (perchedOn === target) { placeLoafer(target); return; }
+    const from = loafer.classList.contains("on") ? loafer.getBoundingClientRect() : (peek ? peek.getBoundingClientRect() : null);
+    placeLoafer(target);
+    peek && peek.classList.add("away");
+    loafer.classList.add("on");
+    perchedOn = target;
+    if (from && animate !== false && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const to = loafer.getBoundingClientRect();
+      const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.bottom - to.bottom;
+      const lift = Math.min(-60, Math.min(0, dy) - 70);
+      loafer.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(.9, 1.08)` },
+        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + lift}px) scale(1.05, .95) rotate(${dx > 0 ? -10 : 10}deg)`, offset: 0.5 },
+        { transform: "translate(0, 4px) scale(1.1, .88)", offset: 0.86 },
+        { transform: "none" }
+      ], { duration: 620, easing: "cubic-bezier(.3, .6, .4, 1)" });
+    }
+  }
+  /* when a poster's case study closes and the poster is back on the string, the cat hops over to it */
+  dialog.addEventListener("close", () => {
+    const btn = lastOpenedPoster; if (!btn) return;
+    const wait = () => (btn.classList.contains("lifted") ? requestAnimationFrame(wait) : perch(true));
+    requestAnimationFrame(wait);
+  });
+  /* while the cat's poster is off the string, the cat steps aside */
+  new MutationObserver(() => { if (perchedOn) loafer.classList.toggle("hide", perchedOn.classList.contains("lifted")); })
+    .observe(wall, { subtree: true, attributes: true, attributeFilter: ["class"] });
+
   setMode();
   mq.addEventListener("change", setMode);
   addEventListener("resize", () => requestAnimationFrame(setMode));

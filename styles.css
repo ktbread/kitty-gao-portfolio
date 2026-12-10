@@ -1188,3 +1188,10 @@ main h2 { font-weight: 300; }
 /* keep the turning card cheap: its own layer, and nothing else moving inside it while it turns */
 .case.flipping, .case.closing-flip { will-change: transform; backface-visibility: hidden; }
 .case.flipping *, .case.closing-flip * { animation-play-state: paused !important; }
+
+/* The cat that curls up on the last poster you opened */
+.loafer { position: absolute; z-index: 6; width: 92px; height: 118px; pointer-events: none; opacity: 0; transition: opacity .25s ease; overflow: visible; }
+.loafer.on { opacity: 1; }
+.loafer.hide { opacity: 0; }
+.wall .peek.away { opacity: 0 !important; transition: opacity .2s ease; }
+@media (max-width: 980px) { .loafer { width: 70px; height: 90px; } }
