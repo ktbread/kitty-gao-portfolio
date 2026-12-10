@@ -1189,8 +1189,9 @@ main h2 { font-weight: 300; }
 .case.flipping, .case.closing-flip { will-change: transform; backface-visibility: hidden; }
 .case.flipping *, .case.closing-flip * { animation-play-state: paused !important; }
 
-/* The cat curled up on top of the right-hand poster. It sits inside that poster, so it moves and dims with it */
-.loafer { position: absolute; z-index: 2; right: 6%; width: 92px; height: 118px; pointer-events: none; overflow: visible; display: none; filter: drop-shadow(0 3px 2px rgba(22,32,46,.18)); }
+/* The cat curled up on the string near the right end */
+.loafer { position: absolute; z-index: 4; width: 92px; height: 118px; pointer-events: none; overflow: visible; display: none; opacity: 0; transition: opacity .6s ease .8s; }
+.wall.in .loafer { opacity: 1; }
 .loafer.on { display: block; }
 .wall .peek.away { display: none; }
 @media (max-width: 980px) { .loafer { width: 70px; height: 90px; } }

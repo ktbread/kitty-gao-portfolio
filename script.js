@@ -1200,6 +1200,7 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
   const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "poster-string"); svg.setAttribute("aria-hidden", "true");
   const path = document.createElementNS(NS, "path"); svg.append(path); wall.prepend(svg);
   const clips = [];
+  let lineAt = null;
   const clip = (x, y) => { const c = document.createElement("span"); c.className = "poster-clip"; c.style.left = x - 7 + "px"; c.style.top = y - 16 + "px"; wall.append(c); clips.push(c); };
   const clearClips = () => { clips.splice(0).forEach((c) => c.remove()); };
   const sizeSvg = (W, H) => { svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.width = W + "px"; svg.style.height = H + "px"; };
@@ -1213,6 +1214,7 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
     /* one smooth sag from edge to edge, like a real string: highest at the ends, lowest in the middle */
     const top = Math.min(...pts.map((p) => p[1])) - 46, drop = 46, mid = W / 2, half = W / 2 + 60;
     const yAt = (x) => top + drop * (1 - Math.pow((x - mid) / half, 2));
+    lineAt = yAt;
     let d = `M -60 ${yAt(-60).toFixed(1)}`;
     for (let x = -50; x <= W + 60; x += 10) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
     path.setAttribute("d", d); sizeSvg(W, top + drop + 40);
@@ -1228,6 +1230,7 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
     clearClips();
     const W = wall.clientWidth, top = 26, drop = 34, mid = W / 2, half = W / 2 + 40;
     const yAt = (x) => top + drop * (1 - Math.pow((x - mid) / half, 2));
+    lineAt = yAt;
     let d = `M -40 ${yAt(-40).toFixed(1)}`;
     for (let x = -30; x <= W + 40; x += 8) d += ` L ${x.toFixed(1)} ${yAt(x).toFixed(1)}`;
     path.setAttribute("d", d); sizeSvg(W, top + drop + 20);
@@ -1305,21 +1308,17 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
   loafer.innerHTML = '<use href="#cat-loaf"/>';
   wall.append(loafer);
   let perchedOn = null;
-  /* the cat lives inside the poster it sits on, so it moves, dims and drops in together with that poster */
-  function placeLoafer(btn) {
-    const sheet = btn.querySelector(".sheet");
-    if (loafer.parentElement !== btn) btn.append(loafer);
-    const h = parseFloat(getComputedStyle(loafer).height) || 118;
-    loafer.style.top = sheet.offsetTop - h * (110 / 180) + "px";
-  }
-  /* the cat always stays curled up on the right-hand poster (on phones, the poster at the front of the stack) */
+  /* the cat stays curled up on the string near the right end. It belongs to the string, not to a poster,
+     so it stays put when posters are hovered, swiped or opened */
   function perch() {
-    const target = mode === "deck" ? cards.find((c) => c.dataset.depth === "0") : cards[cards.length - 1];
-    if (!target) return;
+    if (!lineAt) return;
+    const W = wall.clientWidth, cs = getComputedStyle(loafer);
+    const w = parseFloat(cs.width) || 92, h = parseFloat(cs.height) || 118;
+    const x = mode === "deck" ? W * 0.86 : W - w * 0.55 - W * 0.015;   // where its body sits
     peek && peek.classList.add("away");
-    perchedOn = target;
     loafer.classList.add("on");
-    placeLoafer(target);
+    loafer.style.left = x - w / 2 + "px";
+    loafer.style.top = lineAt(x) + 3 - h * (110 / 180) + "px";
   }
 
   setMode();
