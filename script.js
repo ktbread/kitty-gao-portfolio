@@ -277,38 +277,40 @@ function flipOpen(btn) {
   const sx = r.width / t.width, sy = sx;
   btn.classList.add("lifted");
   flipFrom = { btn, dx, dy, sx, sy };
+  /* open the case study straight away but invisibly, so the browser lays it out while the card is still flying.
+     That way nothing heavy happens at the moment the card turns over. */
+  dialog.classList.add("flipping", "prep");
+  dialog.showModal();
+  const P = "perspective(1600px) ";
   const a = card.animate([
-    { transform: `perspective(1600px) translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) rotateY(0deg)`, borderRadius: "2px" },
-    { transform: `perspective(1600px) translate(${dx * 0.35}px, ${dy * 0.35}px) scale(${0.5 + sx * 0.5}, ${0.5 + sy * 0.5}) rotateY(-50deg)`, offset: 0.55 },
-    { transform: "perspective(1600px) translate(0, 0) scale(1, 1) rotateY(-90deg)", borderRadius: "14px" }
-  ], { duration: 420, easing: FLIP_EASE, fill: "forwards" });
+    { transform: P + `translate(${dx}px, ${dy}px) scale(${sx}) rotateY(0deg)` },
+    { transform: P + `translate(${dx * 0.3}px, ${dy * 0.3}px) scale(${0.55 + sx * 0.45}) rotateY(-35deg)`, offset: 0.55 },
+    { transform: P + "translate(0px, 0px) scale(1) rotateY(-90deg)" }
+  ], { duration: 440, easing: "cubic-bezier(.3, 0, .75, .7)", fill: "forwards" });
   a.onfinish = () => {
-    dialog.classList.add("flipping");
-    dialog.showModal();
+    dialog.classList.remove("prep");
     card.remove();
-    dialog.animate([
-      { transform: "perspective(1600px) rotateY(90deg)" },
-      { transform: "perspective(1600px) rotateY(0deg)" }
-    ], { duration: 360, easing: "cubic-bezier(.16, 1, .3, 1)" }).onfinish = () => dialog.classList.remove("flipping");
+    dialog.animate([{ transform: P + "rotateY(90deg)" }, { transform: P + "rotateY(0deg)" }],
+      { duration: 420, easing: "cubic-bezier(.2, .5, .25, 1)" }).onfinish = () => dialog.classList.remove("flipping");
   };
 }
 function flipClose() {
   const f = flipFrom; flipFrom = null;
+  const P = "perspective(1600px) ";
   dialog.classList.add("closing-flip");
-  const out = dialog.animate([
-    { transform: "perspective(1600px) rotateY(0deg)" },
-    { transform: "perspective(1600px) rotateY(90deg)" }
-  ], { duration: 260, easing: "cubic-bezier(.5, 0, .75, 0)", fill: "forwards" });
+  /* lay out the returning card before the case study turns away, so the hand-over is instant */
+  const { card, r } = flipCard(f.btn.querySelector(".sheet"));
+  const t = targetRect(r);
+  Object.assign(card.style, { left: t.left + "px", top: t.top + "px", width: t.width + "px", height: t.height + "px", transform: P + "rotateY(-90deg)" });
+  const out = dialog.animate([{ transform: P + "rotateY(0deg)" }, { transform: P + "rotateY(90deg)" }],
+    { duration: 300, easing: "cubic-bezier(.5, 0, .8, .5)", fill: "forwards" });
   out.onfinish = () => {
-    const { card, r } = flipCard(f.btn.querySelector(".sheet"));
-    const t = targetRect(r);
-    Object.assign(card.style, { left: t.left + "px", top: t.top + "px", width: t.width + "px", height: t.height + "px" });
-    dialog.close(); out.cancel(); dialog.classList.remove("closing-flip");
     const back = card.animate([
-      { transform: "perspective(1600px) translate(0, 0) scale(1, 1) rotateY(-90deg)", borderRadius: "14px" },
-      { transform: `perspective(1600px) translate(${f.dx * 0.35}px, ${f.dy * 0.35}px) scale(${0.5 + f.sx * 0.5}, ${0.5 + f.sy * 0.5}) rotateY(-40deg)`, offset: 0.45 },
-      { transform: `perspective(1600px) translate(${f.dx}px, ${f.dy}px) scale(${f.sx}, ${f.sy}) rotateY(0deg)`, borderRadius: "2px" }
-    ], { duration: 440, easing: FLIP_EASE, fill: "forwards" });
+      { transform: P + "translate(0px, 0px) scale(1) rotateY(-90deg)" },
+      { transform: P + `translate(${f.dx * 0.35}px, ${f.dy * 0.35}px) scale(${0.55 + f.sx * 0.45}) rotateY(-30deg)`, offset: 0.45 },
+      { transform: P + `translate(${f.dx}px, ${f.dy}px) scale(${f.sx}) rotateY(0deg)` }
+    ], { duration: 460, easing: "cubic-bezier(.2, .5, .25, 1)", fill: "forwards" });
+    requestAnimationFrame(() => { dialog.close(); out.cancel(); dialog.classList.remove("closing-flip"); });
     back.onfinish = () => { f.btn.classList.remove("lifted"); card.remove(); };
   };
 }
