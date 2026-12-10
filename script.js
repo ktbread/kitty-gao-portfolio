@@ -196,24 +196,64 @@ const stage = document.getElementById("poster-stage");
 const finalLayer = document.getElementById("poster-final");
 const draftLayer = document.getElementById("poster-draft");
 const hotspotLayer = document.getElementById("hotspots");
-const note = document.getElementById("case-note");
-const squint = document.getElementById("squint");
 const draftControl = document.getElementById("draft-control");
 const draftRange = document.getElementById("draft-range");
 const phoneMQ = window.matchMedia("(max-width: 820px)");
 const isPhone = () => phoneMQ.matches;
-const DESK_NOTE = "<strong>Tap a numbered dot</strong>to see why that part of the poster looks the way it does.";
-const PHONE_NOTE = "<strong>Tap a number</strong>to see that part of the poster circled and why it looks the way it does.";
-let DEFAULT_NOTE = DESK_NOTE;
-/* Phones: the note sits right under the poster and its numbers, not at the bottom of the card */
 const hotspotRow = document.getElementById("hotspot-row");
-const caseText = document.querySelector(".case-text");
-function placeNote() {
-  DEFAULT_NOTE = isPhone() ? PHONE_NOTE : DESK_NOTE;
-  if (isPhone()) hotspotRow.after(note); else caseText.append(note);
+/* Clicking a numbered dot opens a small card on the poster, next to the dot.
+   On phones the dots are hidden, so the card rises from the poster edge away from the circled spot. */
+const dotCard = document.getElementById("dot-card");
+let dotCardFor = null;
+function hideDotCard() {
+  if (dotCardFor === null) return;
+  dotCardFor = null;
+  dotCard.classList.remove("show");
+  hotspotLayer.querySelectorAll(".hotspot").forEach(d => d.setAttribute("aria-pressed", "false"));
+  hotspotRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"));
+  clearTimeout(dotCard._t);
+  dotCard._t = setTimeout(() => { if (dotCardFor === null) dotCard.hidden = true; }, 260);
 }
-placeNote();
-phoneMQ.addEventListener("change", placeNote);
+function showDotCard(h, n, dot) {
+  if (dotCardFor === n) { hideDotCard(); return; }
+  clearTimeout(dotCard._t);
+  const wasOpen = dotCardFor !== null;
+  dotCardFor = n;
+  hotspotLayer.querySelectorAll(".hotspot").forEach(d => d.setAttribute("aria-pressed", String(d === dot)));
+  hotspotRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.n === String(n))));
+  dotCard.querySelector(".dot-card-n").textContent = String(n + 1);
+  dotCard.querySelector("strong").textContent = h.title;
+  dotCard.querySelector("p").textContent = h.text;
+  dotCard.classList.toggle("phone", isPhone());
+  dotCard.hidden = false;
+  if (wasOpen) dotCard.classList.remove("show");
+  dotCard.style.left = dotCard.style.top = dotCard.style.right = dotCard.style.bottom = "";
+  const W = stage.clientWidth, H = stage.clientHeight;
+  const dx = h.x / 100 * W, dy = h.y / 100 * H;
+  if (isPhone()) {
+    const atTop = h.y > 50;
+    dotCard.dataset.from = atTop ? "top" : "bottom";
+    dotCard.style.transformOrigin = atTop ? "50% 0" : "50% 100%";
+  } else {
+    const gap = 30, pad = 12;
+    const w = dotCard.offsetWidth, ch = dotCard.offsetHeight;
+    const right = h.x < 50;
+    let left = right ? dx + gap : dx - gap - w;
+    left = Math.max(pad, Math.min(W - w - pad, left));
+    let top = Math.max(pad, Math.min(H - ch - pad, dy - 24));
+    dotCard.dataset.from = right ? "left" : "right";
+    dotCard.style.left = left + "px";
+    dotCard.style.top = top + "px";
+    dotCard.style.transformOrigin = `${(dx - left).toFixed(0)}px ${(dy - top).toFixed(0)}px`;
+  }
+  void dotCard.offsetWidth;
+  requestAnimationFrame(() => dotCard.classList.add("show"));
+}
+dotCard.querySelector(".dot-card-x").addEventListener("click", hideDotCard);
+stage.addEventListener("click", (e) => {
+  if (!e.target.closest(".hotspot") && !e.target.closest(".dot-card")) hideDotCard();
+});
+phoneMQ.addEventListener("change", hideDotCard);
 
 function openCase(i, fromPoster) {
   if (fromPoster) lastOpenedPoster = fromPoster;
@@ -243,11 +283,7 @@ function openCase(i, fromPoster) {
   draftRange.value = 100;
   updateDraft();
 
-  squint.checked = false;
-  stage.classList.remove("squint");
-
-  placeNote();
-  note.innerHTML = DEFAULT_NOTE;
+  hideDotCard();
 
   if (fromPoster && !reduceMotion.matches && dialog.animate) flipOpen(fromPoster);
   else dialog.showModal();
@@ -362,19 +398,14 @@ function showCasePage() {
     });
     dot.style.left = h.x + "%";
     dot.style.top = h.y + "%";
-    dot.addEventListener("click", () => {
-      hotspotLayer.querySelectorAll(".hotspot").forEach(d => d.setAttribute("aria-pressed", "false"));
-      dot.setAttribute("aria-pressed", "true");
-      note.replaceChildren(el("strong", { text: h.title }), document.createTextNode(h.text));
-      hotspotRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.n === String(n))));
-    });
+    dot.addEventListener("click", () => showDotCard(h, n, dot));
     hotspotLayer.append(dot);
     const chip = el("button", { type: "button", "aria-pressed": "false", "aria-label": `Design note ${n + 1}: ${h.title}`, text: String(n + 1) });
     chip.dataset.n = String(n);
     chip.addEventListener("click", () => dot.click());
     hotspotRow.append(chip);
   });
-  note.innerHTML = DEFAULT_NOTE;
+  hideDotCard();
 }
 function turnPage(step) {
   const total = (currentPoster.pages || [currentPoster.image]).length;
@@ -391,13 +422,6 @@ function updateDraft() {
 }
 
 draftRange.addEventListener("input", updateDraft);
-const SQUINT_NOTE = "<strong>Squint test</strong>Blurred, the details disappear and only the strongest shapes and colours are left. Whatever you still notice first is what people will notice when they walk past.";
-squint.addEventListener("change", () => {
-  stage.classList.toggle("squint", squint.checked);
-  hotspotLayer.querySelectorAll(".hotspot").forEach(d => d.setAttribute("aria-pressed", "false"));
-  hotspotRow.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"));
-  note.innerHTML = squint.checked ? SQUINT_NOTE : DEFAULT_NOTE;
-});
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 function closeCase() {
   if (!dialog.open || dialog.classList.contains("closing") || dialog.classList.contains("closing-flip")) return;
@@ -412,7 +436,7 @@ function closeCase() {
 dialog.addEventListener("click", (e) => {
   if (e.target === dialog || e.target.hasAttribute("data-close")) closeCase();
 });
-dialog.addEventListener("cancel", (e) => { e.preventDefault(); closeCase(); });
+dialog.addEventListener("cancel", (e) => { e.preventDefault(); if (dotCardFor !== null) { hideDotCard(); return; } closeCase(); });
 
 /* Logo: click to wink */
 document.querySelectorAll(".brand").forEach((brand) => {

@@ -277,10 +277,6 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .poster-layer img { width: 100%; height: 100%; object-fit: cover; }
 .poster-draft { clip-path: inset(0 100% 0 0); }
 .poster-layer { will-change: filter; }
-.poster-stage.squint .poster-layer { filter: blur(7px); }
-/* While squinting, the numbered dots step aside so they don't skew the test */
-.hotspots { transition: opacity 0.3s ease; }
-.poster-stage.squint .hotspots { opacity: 0; pointer-events: none; }
 .hotspots { position: absolute; inset: 0; transform: translateZ(0); }
 .hotspot { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--cream); background: var(--klein); color: var(--cream); font: 600 15px var(--sans); cursor: pointer;  }
 .hotspot::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid rgba(250, 248, 243, 0.8); animation: pulse 2.4s ease-out infinite; pointer-events: none; }
@@ -305,8 +301,6 @@ p, li, dd, figcaption { text-wrap: pretty; }
 .case-facts { margin: 0; display: grid; gap: 18px; }
 .case-facts dt { font-size: 14px; font-weight: 600; color: var(--ink); }
 .case-facts dd { margin: 4px 0 0; }
-.case-note { margin-top: 28px; padding: 18px 20px; border-left: 0; border-radius: var(--radius); background: var(--cream); min-height: 64px; font-size: 15px; }
-.case-note strong { font-family: var(--serif); font-weight: 500; font-size: 18px; display: block; margin-bottom: 4px; color: var(--klein); }
 
 @media (max-width: 820px) {
   .site-header { position: static; }
@@ -882,7 +876,6 @@ main h2 { font-weight: 300; }
   .hotspot-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
   .hotspot-row button { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--cream); background: transparent; color: var(--cream); font: 600 16px var(--sans); cursor: pointer; }
   .hotspot-row button[aria-pressed="true"] { background: var(--cream); color: var(--klein); }
-  .case-visual .case-note { margin-top: 16px; background: #FFFDF7; color: var(--ink); }
 
   /* Logo steps: the numbers are enough, no slider */
   .story-stage { touch-action: pan-y; }
@@ -1203,3 +1196,25 @@ main h2 { font-weight: 300; }
 }
 .wall.strung .wp { transform-origin: 50% 0; }
 .poster-clip { transform-origin: 50% 16px; }
+
+/* Design notes: a small card opens on the poster, next to the dot you clicked */
+.dot-card { position: absolute; z-index: 2; width: min(250px, calc(100% - 24px)); padding: 16px 18px 16px; border-radius: 12px; background: #FFFDF7; color: var(--ink); box-shadow: 0 14px 34px rgba(22, 32, 46, .28), 0 2px 6px rgba(22, 32, 46, .12); font-size: 14.5px; line-height: 1.5; opacity: 0; transform: scale(.86); transition: opacity .2s var(--ease-out, ease), transform .32s var(--ease-pop, cubic-bezier(.2,.9,.3,1.2)); pointer-events: none; }
+.dot-card.show { opacity: 1; transform: none; pointer-events: auto; }
+.dot-card strong { display: block; font-family: var(--serif); font-weight: 500; font-size: 18px; line-height: 1.25; color: var(--klein); margin: 0 26px 6px 0; }
+.dot-card p { margin: 0; }
+.dot-card-n { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--klein); color: var(--cream); font: 600 12px var(--sans); margin-bottom: 8px; }
+.dot-card-x { position: absolute; top: 6px; right: 6px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; opacity: .6; }
+.dot-card-x:hover { opacity: 1; background: rgba(22, 32, 46, .06); }
+.dot-card-x .icon { width: 16px; height: 16px; }
+.dot-card.phone { left: 10px !important; right: 10px !important; width: auto; transform: translateY(14px); }
+.dot-card.phone[data-from="top"] { top: 10px; transform: translateY(-14px); }
+.dot-card.phone[data-from="bottom"] { bottom: 10px; }
+.dot-card.phone.show { transform: none; }
+@media (prefers-reduced-motion: reduce) { .dot-card, .dot-card.phone { transform: none; transition: opacity .15s ease; } }
+/* With the note gone, the text column sits in the middle of the card, and the tools row only shows when it has something */
+@media (min-width: 821px) {
+  .case-text { display: flex; flex-direction: column; }
+  .case-text > :first-child { margin-top: auto; }
+  .case-text > :last-child { margin-bottom: auto; }
+}
+.case-tools:not(:has(> :not([hidden]))) { display: none; }
