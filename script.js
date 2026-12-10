@@ -270,50 +270,60 @@ function targetRect(r) {
   const hh = w * (r.height / r.width);
   return { left: (innerWidth - w) / 2, top: (innerHeight - hh) / 2, width: w, height: hh };
 }
-function flipOpen(btn) {
+/* wait (briefly) until an image is decoded, so nothing paints white first */
+function ready(img, max = 350) {
+  if (!img || !img.decode) return Promise.resolve();
+  return Promise.race([img.decode().catch(() => {}), new Promise((res) => setTimeout(res, max))]);
+}
+async function flipOpen(btn) {
   const sheet = btn.querySelector(".sheet");
   const { card, r } = flipCard(sheet);
+  card.style.visibility = "hidden";
+  await Promise.all([ready(card.querySelector("img")), ready(finalLayer.querySelector("img"))]);
+  card.style.visibility = "";
   const t = targetRect(r);
   Object.assign(card.style, { left: t.left + "px", top: t.top + "px", width: t.width + "px", height: t.height + "px" });
   const dx = r.left + r.width / 2 - (t.left + t.width / 2), dy = r.top + r.height / 2 - (t.top + t.height / 2);
-  const sx = r.width / t.width, sy = sx;
+  const s0 = r.width / t.width;
+  wall.classList.add("flipping-now");
   btn.classList.add("lifted");
-  flipFrom = { btn, dx, dy, sx, sy };
-  /* open the case study straight away but invisibly, so the browser lays it out while the card is still flying.
-     That way nothing heavy happens at the moment the card turns over. */
-  dialog.classList.add("flipping", "prep");
-  dialog.showModal();
-  const P = "perspective(1600px) ";
+  flipFrom = { btn, dx, dy, s0 };
+  /* 1. only the small poster card moves and turns (cheap: one image on its own layer) */
   const a = card.animate([
-    { transform: P + `translate(${dx}px, ${dy}px) scale(${sx}) rotateY(0deg)` },
-    { transform: P + `translate(${dx * 0.3}px, ${dy * 0.3}px) scale(${0.55 + sx * 0.45}) rotateY(-35deg)`, offset: 0.55 },
-    { transform: P + "translate(0px, 0px) scale(1) rotateY(-90deg)" }
-  ], { duration: 440, easing: "cubic-bezier(.3, 0, .75, .7)", fill: "forwards" });
+    { transform: `perspective(1400px) translate(${dx}px, ${dy}px) scale(${s0}) rotateY(0deg)` },
+    { transform: "perspective(1400px) translate(0px, 0px) scale(1) rotateY(-90deg)" }
+  ], { duration: 420, easing: "cubic-bezier(.45, 0, .7, .45)", fill: "forwards" });
   a.onfinish = () => {
-    dialog.classList.remove("prep");
-    card.remove();
-    dialog.animate([{ transform: P + "rotateY(90deg)" }, { transform: P + "rotateY(0deg)" }],
-      { duration: 420, easing: "cubic-bezier(.2, .5, .25, 1)" }).onfinish = () => dialog.classList.remove("flipping");
+    /* 2. the case study opens and unfolds from its centre line with a flat (2D) scale, which stays smooth even on slow machines */
+    dialog.classList.add("flipping");
+    dialog.showModal();
+    requestAnimationFrame(() => {
+      card.remove();
+      dialog.animate([{ transform: "scaleX(0.02)", opacity: 0 }, { transform: "scaleX(0.5)", opacity: 1, offset: 0.35 }, { transform: "scaleX(1)", opacity: 1 }],
+        { duration: 340, easing: "cubic-bezier(.25, .7, .3, 1)" }).onfinish = () => { dialog.classList.remove("flipping"); wall.classList.remove("flipping-now"); };
+    });
   };
 }
 function flipClose() {
   const f = flipFrom; flipFrom = null;
-  const P = "perspective(1600px) ";
   dialog.classList.add("closing-flip");
-  /* lay out the returning card before the case study turns away, so the hand-over is instant */
+  wall.classList.add("flipping-now");
+  const out = dialog.animate([{ transform: "scaleX(1)", opacity: 1 }, { transform: "scaleX(0.5)", opacity: 1, offset: 0.65 }, { transform: "scaleX(0.02)", opacity: 0 }],
+    { duration: 240, easing: "cubic-bezier(.55, 0, .8, .4)", fill: "forwards" });
+  /* make the returning card now, while the case study folds away, so its image is ready in time */
   const { card, r } = flipCard(f.btn.querySelector(".sheet"));
-  const t = targetRect(r);
-  Object.assign(card.style, { left: t.left + "px", top: t.top + "px", width: t.width + "px", height: t.height + "px", transform: P + "rotateY(-90deg)" });
-  const out = dialog.animate([{ transform: P + "rotateY(0deg)" }, { transform: P + "rotateY(90deg)" }],
-    { duration: 300, easing: "cubic-bezier(.5, 0, .8, .5)", fill: "forwards" });
+  card.style.visibility = "hidden";
+  ready(card.querySelector("img"));
   out.onfinish = () => {
+    card.style.visibility = "";
+    const t = targetRect(r);
+    Object.assign(card.style, { left: t.left + "px", top: t.top + "px", width: t.width + "px", height: t.height + "px", transform: "perspective(1400px) rotateY(-90deg)" });
     const back = card.animate([
-      { transform: P + "translate(0px, 0px) scale(1) rotateY(-90deg)" },
-      { transform: P + `translate(${f.dx * 0.35}px, ${f.dy * 0.35}px) scale(${0.55 + f.sx * 0.45}) rotateY(-30deg)`, offset: 0.45 },
-      { transform: P + `translate(${f.dx}px, ${f.dy}px) scale(${f.sx}) rotateY(0deg)` }
-    ], { duration: 460, easing: "cubic-bezier(.2, .5, .25, 1)", fill: "forwards" });
+      { transform: "perspective(1400px) translate(0px, 0px) scale(1) rotateY(-90deg)" },
+      { transform: `perspective(1400px) translate(${f.dx}px, ${f.dy}px) scale(${f.s0}) rotateY(0deg)` }
+    ], { duration: 440, easing: "cubic-bezier(.25, .6, .3, 1)", fill: "forwards" });
     requestAnimationFrame(() => { dialog.close(); out.cancel(); dialog.classList.remove("closing-flip"); });
-    back.onfinish = () => { f.btn.classList.remove("lifted"); card.remove(); };
+    back.onfinish = () => { f.btn.classList.remove("lifted"); card.remove(); wall.classList.remove("flipping-now"); };
   };
 }
 
@@ -1235,7 +1245,7 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
     });
     dots && [...dots.children].forEach((d, i) => d.classList.toggle("on", i === at));
     fit();
-    if (!spread && typeof perch === "function" && loafer) setTimeout(() => perch(true), 460);
+    if (!spread && typeof perch === "function" && loafer) setTimeout(perch, 460);
   }
   function fit() { const h = parseFloat(getComputedStyle(wall).getPropertyValue("--hang-top")) || 90; wall.style.setProperty("--deck-h", cards[at].offsetHeight + h + 30 + "px"); }
   function go(dir) {
@@ -1285,7 +1295,7 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
       }
     }
     if (mode === "deck") { drawDeckString(); place(); } else drawString();
-    perch(false);
+    perch();
   }
   /* The cat: sits on the string until you open a poster, then curls up on top of the last poster you opened */
   const loafer = document.createElementNS(NS, "svg");
@@ -1304,35 +1314,20 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
     const h = r.height || 116, w = r.width || 90;
     loafer.style.left = x - w / 2 + "px"; loafer.style.top = y - h * (110 / 180) + "px";
   }
-  function perch(animate) {
-    const target = lastOpenedPoster && (mode !== "deck" || lastOpenedPoster.dataset.depth === "0") ? lastOpenedPoster : null;
-    if (!target) {
-      if (perchedOn) { loafer.classList.remove("on"); peek && peek.classList.remove("away"); perchedOn = null; }
-      return;
-    }
-    if (target.classList.contains("lifted")) return;
-    if (perchedOn === target) { placeLoafer(target); return; }
-    const from = loafer.classList.contains("on") ? loafer.getBoundingClientRect() : (peek ? peek.getBoundingClientRect() : null);
-    placeLoafer(target);
+  /* the cat always stays curled up on the right-hand poster (on phones, the poster at the front of the stack) */
+  function perch() {
+    const target = mode === "deck" ? cards.find((c) => c.dataset.depth === "0") : cards[cards.length - 1];
+    if (!target) return;
     peek && peek.classList.add("away");
-    loafer.classList.add("on");
     perchedOn = target;
-    if (from && animate !== false && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const to = loafer.getBoundingClientRect();
-      const dx = from.left + from.width / 2 - (to.left + to.width / 2), dy = from.bottom - to.bottom;
-      const lift = Math.min(-60, Math.min(0, dy) - 70);
-      loafer.animate([
-        { transform: `translate(${dx}px, ${dy}px) scale(.9, 1.08)` },
-        { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + lift}px) scale(1.05, .95) rotate(${dx > 0 ? -10 : 10}deg)`, offset: 0.5 },
-        { transform: "translate(0, 4px) scale(1.1, .88)", offset: 0.86 },
-        { transform: "none" }
-      ], { duration: 620, easing: "cubic-bezier(.3, .6, .4, 1)" });
-    }
+    loafer.classList.add("on");
+    loafer.classList.toggle("hide", target.classList.contains("lifted"));
+    placeLoafer(target);
   }
-  /* when a poster's case study closes and the poster is back on the string, the cat hops over to it */
+  /* the posters drop onto the string when the section scrolls in; reseat the cat once they've landed */
+  cards.forEach((c) => c.addEventListener("transitionend", (e) => { if (e.target === c && c === perchedOn) perch(); }));
   dialog.addEventListener("close", () => {
-    const btn = lastOpenedPoster; if (!btn) return;
-    const wait = () => (btn.classList.contains("lifted") ? requestAnimationFrame(wait) : perch(true));
+    const wait = () => (perchedOn && perchedOn.classList.contains("lifted") ? requestAnimationFrame(wait) : perch());
     requestAnimationFrame(wait);
   });
   /* while the cat's poster is off the string, the cat steps aside */
