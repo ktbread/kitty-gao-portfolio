@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 160"><defs><filter id="die" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="4.5" result="b"/><feComponentTransfer in="b" result="t"><feFuncA type="linear" slope="24" intercept="-1.2"/></feComponentTransfer><feFlood flood-color="#FFFFFF"/><feComposite in2="t" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="up" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7C648"/><stop offset="1" stop-color="#E9A21F"/></linearGradient>
+<clipPath id="shoe"><path d="M22 102 C22 84 52 66 94 54 C122 46 152 38 176 30 L200 26 C218 26 226 38 224 56 C222 76 220 94 212 108 C202 122 176 124 154 120 C124 114 104 122 74 124 C46 126 22 118 22 102Z"/></clipPath></defs>
+<g filter="url(#die)">
+<path d="M206 30 C206 10 228 8 226 32" fill="none" stroke="#002FA7" stroke-width="6" stroke-linecap="round"/>
+<g clip-path="url(#shoe)">
+<rect x="0" y="0" width="250" height="160" fill="url(#up)"/>
+<path d="M176 30 C186 20 206 18 222 26 L222 40 C206 36 188 38 176 36Z" fill="#EDE7DB"/>
+<path d="M60 64 C90 58 120 50 150 40" fill="none" stroke="#B9781A" stroke-width="1.6" stroke-dasharray="3 3"/>
+<path d="M14 120 C40 128 70 116 100 112 C130 108 160 114 190 108 C204 104 214 98 222 90 L232 130 L10 132Z" fill="#23262D"/>
+<path d="M14 98 C14 82 32 70 60 62 C70 74 66 96 48 110 L14 116Z" fill="#23262D"/>
+<path d="M206 112 C216 96 222 76 224 50 C212 48 200 58 196 74 C192 92 196 106 206 112Z" fill="#2D3038"/>
+<path d="M28 100 C40 92 52 82 58 68" fill="none" stroke="#3A3E48" stroke-width="2"/>
+<path d="M30 114 C60 112 90 106 120 104 C150 102 178 106 204 100" fill="none" stroke="#3A3E48" stroke-width="2"/>
+</g>
+<path d="M98 50 L116 45 L134 112 L114 116Z" fill="#002FA7"/>
+<path d="M134 40 L152 35 L168 106 L148 110Z" fill="#002FA7"/>
+<path d="M100 56 L114 52 M104 70 L118 66 M108 84 L122 80 M112 98 L126 94" stroke="#2F57C4" stroke-width="2"/>
+<path d="M137 46 L151 42 M140 60 L154 56 M144 74 L158 70 M147 88 L161 84" stroke="#2F57C4" stroke-width="2"/>
+<rect x="104" y="44" width="10" height="6" rx="2" fill="#C9C3B6" transform="rotate(-15 109 47)"/>
+<rect x="139" y="34" width="10" height="6" rx="2" fill="#C9C3B6" transform="rotate(-15 144 37)"/>
+<path d="M176 64 C184 60 192 62 196 68" fill="none" stroke="#FFF6DA" stroke-width="3" stroke-linecap="round"/>
+</g></svg>

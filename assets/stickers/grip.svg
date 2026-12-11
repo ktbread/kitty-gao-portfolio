@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 200"><defs><filter id="die" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="4.5" result="b"/><feComponentTransfer in="b" result="t"><feFuncA type="linear" slope="24" intercept="-1.2"/></feComponentTransfer><feFlood flood-color="#FFFFFF"/><feComposite in2="t" operator="in" result="w"/><feMerge><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1F47B8"/><stop offset=".45" stop-color="#4C70D8"/><stop offset="1" stop-color="#002FA7"/></linearGradient></defs>
+<g filter="url(#die)">
+<path d="M66 56 L44 104 M94 56 L116 104" stroke="#8D929B" stroke-width="7" stroke-linecap="round"/>
+<path d="M66 56 L44 104 M94 56 L116 104" stroke="#E6E8EC" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="80" cy="40" r="22" fill="none" stroke="#8D929B" stroke-width="7"/>
+<circle cx="82" cy="42" r="20" fill="none" stroke="#A9AEB6" stroke-width="6"/>
+<circle cx="84" cy="44" r="18" fill="none" stroke="#C4C8CE" stroke-width="5"/>
+<path d="M66 28 A20 20 0 0 1 92 24" fill="none" stroke="#FFFFFF" stroke-width="2" opacity=".8"/>
+<g transform="rotate(16 40 140)"><rect x="25" y="96" width="30" height="94" rx="14" fill="url(#h)"/><path d="M29 112h22M29 124h22M29 136h22M29 148h22M29 160h22M29 172h22" stroke="#7E98E4" stroke-width="2.5" stroke-linecap="round"/><rect x="25" y="96" width="30" height="10" rx="5" fill="#23262D"/></g>
+<g transform="rotate(-16 120 140)"><rect x="105" y="96" width="30" height="94" rx="14" fill="url(#h)"/><path d="M109 112h22M109 124h22M109 136h22M109 148h22M109 160h22M109 172h22" stroke="#7E98E4" stroke-width="2.5" stroke-linecap="round"/><rect x="105" y="96" width="30" height="10" rx="5" fill="#23262D"/></g>
+</g></svg>
