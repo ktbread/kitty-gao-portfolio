@@ -1226,3 +1226,8 @@ main h2 { font-weight: 300; }
 .collage .a1.sticker { width: 210px; left: 74px; top: 70px; }
 .collage .a2.sticker { width: 180px; }
 .collage .a3.sticker { width: 220px; left: 300px; top: -10px; z-index: 0; }
+.collage .t1.sticker { left: 468px; top: 70px; width: 118px; z-index: 1; }
+.talk .t1 { transform: rotate(-9deg); }
+.collage .m1.sticker { left: 498px; top: 392px; width: 220px; z-index: 7; }
+.talk .m1 { transform: rotate(-6deg); }
+@media (max-width: 820px) { .collage .m1.sticker { left: 120px; top: 452px; } .talk .m1 { transform: rotate(-12deg); } }
