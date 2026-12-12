@@ -1224,10 +1224,13 @@ main h2 { font-weight: 300; }
 .pc.sticker img { width: 100%; height: auto; display: block; }
 .collage .p1.sticker { width: 270px; padding: 0; left: 236px; top: 150px; }
 .collage .a1.sticker { width: 210px; left: 74px; top: 70px; }
-.collage .a2.sticker { width: 180px; }
+.collage .a2.sticker { width: 176px; left: 54px; top: 300px; z-index: 3; }
+.talk .a2 { transform: rotate(-14deg); }
+.collage .stamp { left: 262px; top: 372px; }
+.talk .stamp { transform: rotate(-6deg); }
 .collage .a3.sticker { width: 220px; left: 300px; top: -10px; z-index: 0; }
 .collage .t1.sticker { left: 468px; top: 70px; width: 118px; z-index: 1; }
 .talk .t1 { transform: rotate(-9deg); }
-.collage .m1.sticker { left: 498px; top: 392px; width: 220px; z-index: 7; }
-.talk .m1 { transform: rotate(-6deg); }
-@media (max-width: 820px) { .collage .m1.sticker { left: 120px; top: 452px; } .talk .m1 { transform: rotate(-12deg); } }
+.collage .m1.sticker { left: 392px; top: 438px; width: 220px; z-index: 7; }
+.talk .m1 { transform: rotate(-13deg); }
+@media (max-width: 820px) { .collage .m1.sticker { left: 300px; top: 516px; width: 240px; } .talk .m1 { transform: rotate(-8deg); } .collage { margin-bottom: calc(-560px * .5 + 20px); } }
