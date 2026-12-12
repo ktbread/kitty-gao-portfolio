@@ -837,18 +837,15 @@ function scribble(node, kind, seed) {
     for (let i = 0; i <= n; i++) pts.push([-0.04 * W + (1.08 * W * i) / n, y - (i / n) * fs * 0.04 + j(fs * 0.025)]);
     pts.push([W * 0.7, y + fs * 0.07 + j(fs * 0.02)], [W * 0.22, y + fs * 0.1 + j(fs * 0.02)]);
   } else {
-    /* a loose looping scribble through the middle of the word */
-    const m = H * 0.56, step = fs * 1.05, n = Math.max(3, Math.round(W / step));
-    pts = [[-0.03 * W, m + fs * 0.05]];
-    for (let i = 1; i <= n; i++) {
-      const x = -0.03 * W + (1.06 * W * i) / n;
-      pts.push([x - step * 0.9 + j(fs * 0.05), m - fs * 0.36 + j(fs * 0.05)]);
-      pts.push([x + j(fs * 0.05), m + fs * 0.2 + j(fs * 0.05)]);
-    }
+    /* scribbled out: tight back-and-forth passes over the middle of the word */
+    const m = H * 0.55, a = fs * 0.3;
+    pts = [[-0.03 * W, m - a * 0.5], [1.02 * W, m - a * 0.9 + j(a * 0.2)], [0.02 * W, m + a * 0.1 + j(a * 0.2)],
+      [0.99 * W, m - a * 0.1 + j(a * 0.2)], [0.04 * W, m + a * 0.8 + j(a * 0.2)], [0.96 * W, m + a * 0.5]];
   }
   const path = svg.firstChild;
+  path.setAttribute("filter", kind === "under" ? "url(#graphite-soft)" : "url(#graphite)");
   path.setAttribute("d", smooth(pts));
-  path.setAttribute("stroke-width", (fs * (kind === "under" ? 0.08 : 0.07)).toFixed(2));
+  path.setAttribute("stroke-width", (fs * (kind === "under" ? 0.08 : 0.085)).toFixed(2));
   const len = path.getTotalLength();
   node._len = len;
   path.style.strokeDasharray = len;
