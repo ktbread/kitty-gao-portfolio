@@ -801,14 +801,80 @@ POSTS.forEach((post, i) => {
 /* Heading underlines draw with the scroll: the line grows as the heading
    rises from the bottom of the screen toward the middle */
 const inkLines = [...document.querySelectorAll(".ink-line")];
+/* Pencil scribbles: a wobbly graphite stroke built from the word's size.
+   Underlines go across and flick back; cross-outs zigzag over the word. */
+const SVGNS = "http://www.w3.org/2000/svg";
+function rnd(seed) { let x = seed * 9301 + 49297; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; }
+function smooth(pts) {
+  let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function scribble(node, kind, seed) {
+  let svg = node.querySelector(":scope > .scribble");
+  if (!svg) {
+    svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("class", "scribble");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(SVGNS, "path");
+    path.setAttribute("filter", "url(#graphite-soft)");
+    svg.append(path);
+    node.append(svg);
+  }
+  const W = node.offsetWidth, H = node.offsetHeight, fs = parseFloat(getComputedStyle(node).fontSize);
+  if (!W || !H) return;
+  const r = rnd(seed), j = (a) => (r() - 0.5) * 2 * a;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  let pts;
+  if (kind === "under") {
+    const y = H * 0.98, n = 6;
+    pts = [];
+    for (let i = 0; i <= n; i++) pts.push([-0.04 * W + (1.08 * W * i) / n, y - (i / n) * fs * 0.04 + j(fs * 0.025)]);
+    pts.push([W * 0.7, y + fs * 0.07 + j(fs * 0.02)], [W * 0.22, y + fs * 0.1 + j(fs * 0.02)]);
+  } else {
+    /* a loose looping scribble through the middle of the word */
+    const m = H * 0.56, step = fs * 1.05, n = Math.max(3, Math.round(W / step));
+    pts = [[-0.03 * W, m + fs * 0.05]];
+    for (let i = 1; i <= n; i++) {
+      const x = -0.03 * W + (1.06 * W * i) / n;
+      pts.push([x - step * 0.9 + j(fs * 0.05), m - fs * 0.36 + j(fs * 0.05)]);
+      pts.push([x + j(fs * 0.05), m + fs * 0.2 + j(fs * 0.05)]);
+    }
+  }
+  const path = svg.firstChild;
+  path.setAttribute("d", smooth(pts));
+  path.setAttribute("stroke-width", (fs * (kind === "under" ? 0.08 : 0.07)).toFixed(2));
+  const len = path.getTotalLength();
+  node._len = len;
+  path.style.strokeDasharray = len;
+  if (kind === "under") path.style.strokeDashoffset = len * (1 - (node._p || 0));
+  else path.style.strokeDashoffset = len;
+}
+const crossOuts = [...document.querySelectorAll(".wq-labels s")];
+function drawScribbles() {
+  inkLines.forEach((n, i) => scribble(n, "under", i + 3));
+  crossOuts.forEach((n, i) => scribble(n, "cross", i + 11));
+  updateInk();
+}
 function updateInk() {
   const vh = window.innerHeight;
   inkLines.forEach((line) => {
     const top = line.getBoundingClientRect().top;
     const p = reduceMotion.matches ? 1 : Math.min(1, Math.max(0, (vh * 0.92 - top) / (vh * 0.5)));
-    line.style.setProperty("--draw", `${(p * 100).toFixed(1)}%`);
+    line._p = p;
+    const path = line.querySelector(".scribble path");
+    if (path && line._len) path.style.strokeDashoffset = (line._len * (1 - p)).toFixed(1);
   });
 }
+drawScribbles();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawScribbles);
+let scribT = 0;
+window.addEventListener("resize", () => { clearTimeout(scribT); scribT = setTimeout(drawScribbles, 150); });
 window.addEventListener("scroll", updateInk, { passive: true });
 window.addEventListener("resize", updateInk);
 updateInk();
