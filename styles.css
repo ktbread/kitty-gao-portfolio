@@ -1229,7 +1229,9 @@ main h2 { font-weight: 300; }
 .collage .stamp { left: 258px; top: 348px; z-index: 3; }
 .talk .stamp { transform: rotate(-6deg); }
 .collage .a3.sticker { width: 220px; left: 300px; top: -10px; z-index: 0; }
-.collage .t1.sticker { left: 468px; top: 70px; width: 118px; z-index: 1; }
+.collage .t1.sticker { left: 502px; top: 70px; width: 118px; z-index: 1; }
+.collage .sitter { z-index: 5; }
+.collage .bubble { z-index: 6; }
 .talk .t1 { transform: rotate(-9deg); }
 .collage .m1.sticker { left: 392px; top: 438px; width: 220px; z-index: 7; }
 .talk .m1 { transform: rotate(-13deg); }
