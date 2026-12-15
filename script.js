@@ -962,9 +962,36 @@ function updateNav() {
   let current = -1;
   navSections.forEach((sec, i) => { if (sec && sec.getBoundingClientRect().top <= line) current = i; });
   navLinks.forEach((a, i) => { if (i === current) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+  moveNavMark(current);
+}
+/* One highlighter mark slides between the menu items. The edge it's heading toward moves first
+   and the other edge catches up, so it stretches and swipes like a marker rather than sliding as a block. */
+const navList = document.querySelector(".nav");
+const navMark = document.createElement("li");
+navMark.className = "nav-mark";
+navMark.setAttribute("aria-hidden", "true");
+navList.prepend(navMark);
+let markAt = -2;
+function moveNavMark(i, force) {
+  if (i === markAt && !force) return;
+  const was = markAt;
+  markAt = i;
+  if (i < 0) { navMark.classList.remove("on"); return; }
+  const base = navList.getBoundingClientRect(), r = navLinks[i].getBoundingClientRect();
+  const left = r.left - base.left - 7, right = base.right - r.right - 7;
+  const goingRight = i > was;
+  navMark.style.transitionDelay = goingRight ? "0s, .12s, 0s, 0s" : ".12s, 0s, 0s, 0s";
+  if (!navMark.classList.contains("on") || force) navMark.style.transition = "none";
+  navMark.style.top = (r.top - base.top + r.height * 0.46).toFixed(1) + "px";
+  navMark.style.height = (r.height * 0.54).toFixed(1) + "px";
+  navMark.style.right = right.toFixed(1) + "px";
+  navMark.style.left = left.toFixed(1) + "px";
+  if (navMark.style.transition === "none") { void navMark.offsetWidth; navMark.style.transition = ""; }
+  navMark.classList.add("on");
 }
 window.addEventListener("scroll", updateNav, { passive: true });
-window.addEventListener("resize", updateNav);
+window.addEventListener("resize", () => { updateNav(); moveNavMark(markAt, true); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => moveNavMark(markAt, true));
 updateNav();
 
 const showFull = document.getElementById("show-full");
