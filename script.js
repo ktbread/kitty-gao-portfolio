@@ -1311,17 +1311,20 @@ if (hideExtra) hideExtra.addEventListener("click", () => {
 
   /* Hovering a poster: it swings from its clip like paper on a real line, and the clip rocks with it.
      The poster never lifts off the string, so the clip and poster always stay together. */
-  const SWING = [0, 1, -0.68, 0.42, -0.22, 0.08, 0];
+  /* A soft sway: one small swing out, a smaller one back, then it settles. */
+  const SWING = [0, 1, -0.38, 0.12, 0];
+  const SWING_AT = [0, 0.3, 0.62, 0.84, 1];
   cards.forEach((c) => {
     c.addEventListener("pointerenter", (e) => {
       if (mode !== "string" || e.pointerType !== "mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      if (c._sway && c._sway.playState === "running") return;      // let a sway finish before starting another
       const r = c.getBoundingClientRect();
       const dir = e.clientX < r.left + r.width / 2 ? 1 : -1;        // pushed from the left, it swings right
-      const amp = 3.2 * dir;
-      const frames = SWING.map((k) => ({ rotate: `${(k * amp).toFixed(2)}deg` }));
-      const opts = { duration: 1400, easing: "cubic-bezier(.3, .6, .4, 1)" };
-      c.animate(frames, opts);
-      c._clip && c._clip.animate(frames.map((f) => ({ rotate: `${(parseFloat(f.rotate) * 1.4).toFixed(2)}deg` })), opts);
+      const amp = 1.5 * dir;
+      const frames = SWING.map((k, i) => ({ rotate: `${(k * amp).toFixed(2)}deg`, offset: SWING_AT[i], easing: "ease-in-out" }));
+      const opts = { duration: 1900 };
+      c._sway = c.animate(frames, opts);
+      c._clip && c._clip.animate(frames.map((f) => ({ ...f, rotate: `${(parseFloat(f.rotate) * 1.15).toFixed(2)}deg` })), opts);
     });
   });
 
