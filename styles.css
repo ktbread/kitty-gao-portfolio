@@ -1350,3 +1350,11 @@ main h2 { font-weight: 300; }
   .nav li:last-child a { border: 0 !important; }
   .nav .nav-cta { margin-top: 6px; padding: 9px 4px 10px !important; }
 }
+
+/* Let's talk: two plain links that match the top bar. Email gets the highlighter, LinkedIn a pencil underline. */
+.talk-actions { display: flex; gap: 34px; align-items: baseline; flex-wrap: wrap; }
+.talk-link { position: relative; isolation: isolate; font: 500 18px var(--sans); color: var(--ink); text-decoration: none; padding: 4px 1px; }
+.talk-email::before { content: ""; position: absolute; z-index: -1; left: -8px; right: -8px; top: 46%; height: 54%; background: rgba(0,47,167,.17); border-radius: 3px 10px 4px 12px / 6px 4px 8px 5px; transform: rotate(-1.4deg); transition: background-color .2s ease, transform .3s var(--ease-out, ease); }
+.talk-email:hover::before { background: rgba(0,47,167,.28); transform: rotate(-1.4deg) scaleY(1.12); }
+.talk-li { padding-bottom: 7px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 7'%3E%3Cpath d='M1 4C20 3 40 5 60 4S100 3 119 4' fill='none' stroke='%23002FA7' stroke-width='1.6'/%3E%3C/svg%3E") 0 100% / 120px 7px repeat-x; }
+.talk-link:hover { color: var(--klein); }
