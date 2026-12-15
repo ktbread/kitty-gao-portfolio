@@ -1331,3 +1331,22 @@ main h2 { font-weight: 300; }
   .r-arrow { width: 70px; height: 35px; }
 }
 @media (max-width: 1120px) { .r-mn { font-size: 23px; } }
+
+/* Top bar: plain words. The section you're on gets a blue highlighter swipe; hovering swipes in a lighter one. */
+.nav { gap: 30px; }
+.nav a, .nav a[aria-current="true"], .nav-cta { position: relative; isolation: isolate; display: inline-block; padding: 4px 1px; border: 0 !important; border-radius: 0; background: none !important; color: var(--ink) !important; font-size: 15px; text-decoration: none; }
+.nav a::before { content: ""; position: absolute; z-index: -1; left: -7px; right: -7px; top: 46%; height: 54%; background: rgba(0,47,167,.17); border-radius: 3px 10px 4px 12px / 6px 4px 8px 5px; transform: rotate(-1.4deg) scaleX(0); transform-origin: 0 50%; transition: transform .38s var(--ease-out, ease), opacity .2s ease; opacity: .55; }
+.nav a:hover::before { transform: rotate(-1.4deg) scaleX(1); }
+.nav a[aria-current="true"]::before { transform: rotate(-1.4deg) scaleX(1); opacity: 1; }
+.nav li:nth-child(2n) a::before { transform: rotate(1deg) scaleX(0); border-radius: 10px 3px 12px 4px / 4px 7px 5px 8px; }
+.nav li:nth-child(2n) a:hover::before, .nav li:nth-child(2n) a[aria-current="true"]::before { transform: rotate(1deg) scaleX(1); }
+/* Resume leaves the site, so it keeps a pencil underline and a small arrow instead of a box */
+.nav-cta::after { content: " ↗"; font-size: .85em; }
+.nav a.nav-cta { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 7'%3E%3Cpath d='M1 4C20 3 40 5 60 4S100 3 119 4' fill='none' stroke='%23002FA7' stroke-width='1.6'/%3E%3C/svg%3E") 0 100% / 120px 6px repeat-x !important; padding-bottom: 6px !important; }
+@media (prefers-reduced-motion: reduce) { .nav a::before { transition: none; } }
+@media (max-width: 820px) {
+  .nav { gap: 2px; }
+  .nav li a, .nav a, .nav a[aria-current="true"] { display: inline-block; padding: 9px 4px; font-size: 17px; border: 0 !important; }
+  .nav li:last-child a { border: 0 !important; }
+  .nav .nav-cta { margin-top: 6px; padding: 9px 4px 10px !important; }
+}
