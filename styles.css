@@ -1265,7 +1265,7 @@ main h2 { font-weight: 300; }
 /* Research pop-up: notes in my handwriting around the report cover, instead of a "what this shows" list */
 .r-bottom { display: block; position: relative; min-height: 500px; }
 .r-bottom .r-cover { width: 300px; margin: 0 auto; }
-.r-mn { position: absolute; margin: 0; max-width: 24%; font: 400 30px/1.08 'Sue Ellen Francisco', 'Gaegu', cursive; color: var(--klein); letter-spacing: .01em; }
+.r-mn { position: absolute; margin: 0; max-width: 24%; font: 400 30px/1.12 'Schoolbell', 'Gaegu', cursive; color: var(--klein); letter-spacing: .01em; }
 .r-mn.n1 { left: 2%; top: 30px; transform: rotate(-4deg); }
 .r-mn.n2 { right: 2%; top: 150px; transform: rotate(3deg); text-align: left; }
 .r-mn.n3 { left: 5%; bottom: 40px; transform: rotate(2deg); }
@@ -1341,3 +1341,12 @@ main h2 { font-weight: 300; }
   .n3 .r-arrow { top: -22px; }
   .r-doodle { margin-left: 4px; }
 }
+/* Schoolbell runs wider than the old hand, so the notes are a touch smaller and sit a little closer in */
+@media (min-width: 981px) {
+  .r-bottom .r-cover { width: 264px; }
+  .r-mn { font-size: 23px; line-height: 1.18; }
+  .r-mn.n1, .r-mn.n3 { right: calc(50% + 132px + 18px + 70px + 14px); }
+  .r-mn.n2 { left: calc(50% + 132px + 18px + 70px + 14px); }
+  .r-arrow { width: 70px; height: 35px; }
+}
+@media (max-width: 980px) { .r-mn { font-size: 23px; } }
