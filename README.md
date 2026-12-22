@@ -1,6 +1,6 @@
 # kitty gao: personal website
 
-Kitty Gao's personal website (kitty-gao.vercel.app). Plain HTML, CSS and JavaScript, no build step. Hosted on Vercel.
+Kitty Gao's personal website (kittygao.vercel.app). Plain HTML, CSS and JavaScript, no build step. Hosted on Vercel.
 
 **Deploying:** Vercel does not redeploy automatically from GitHub. After pushing to `main`, publish by hand (for example `vercel --prod`). When CSS or JS changes, bump the `?v=` string in index.html, hello.html and 404.html.
 

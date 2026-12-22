@@ -2,8 +2,24 @@
   "redirects": [
     {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "kitty-gao-portfolio.vercel.app" }],
-      "destination": "https://kitty-gao.vercel.app/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "kitty-gao-portfolio.vercel.app"
+        }
+      ],
+      "destination": "https://kittygao.vercel.app/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "kitty-gao.vercel.app"
+        }
+      ],
+      "destination": "https://kittygao.vercel.app/:path*",
       "permanent": true
     }
   ]
